@@ -199,8 +199,8 @@ ul{list-style:none;margin:0;padding:0}
 .list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:13.5px}
 .list li:first-child{border-top:0}
 #v-views{grid-template-rows:auto minmax(0,1fr)}
-#v-views .list li{padding:8px 0}
-.vchart{position:relative;height:190px;margin-top:4px}
+#v-views .list li{padding:6px 0} #v-views .card{padding:16px 20px}
+.vchart{position:relative;height:150px;margin-top:4px}
 .vchart svg{width:100%;height:100%;display:block;overflow:visible}
 .vchart .ax{font-size:11px;fill:var(--muted)} .vchart .gl{stroke:var(--line);stroke-width:1}
 .vchart .bar{fill:var(--accent)} .vchart .bar.soft{fill:#93C5FD} .vchart .hit{fill:transparent;cursor:default}
@@ -577,14 +577,14 @@ $('vwshtag').textContent = `합계 ${(VW.shorts_total || 0).toLocaleString()}회
 function barChart(el, pts, soft){  // pts: [{d:'YYYY-MM-DD', v:n}] · 한 계열 막대(범례 없이 제목이 이름)
   const box = $(el), W = box.clientWidth || 600, H = box.clientHeight || 190, L = 34, B = 22, T = 8;
   if (!pts.length) { box.innerHTML = '<div class="cardnote">자료가 아직 없어요.</div>'; return; }
-  const mx = Math.max(1, ...pts.map(p => p.v)), st = Math.pow(10, Math.floor(Math.log10(mx))), step = [1, 2, 5, 10].map(k => k * st).find(k => mx / k <= 4) || st * 10;
+  const mx = Math.max(1, ...pts.map(p => p.v || 0)), st = Math.pow(10, Math.floor(Math.log10(mx))), step = [1, 2, 5, 10].map(k => k * st).find(k => mx / k <= 4) || st * 10;
   const top = Math.ceil(mx / step) * step, cw = (W - L) / pts.length, bw = Math.max(2, Math.min(cw - 2, 24));
   const y = v => T + (H - T - B) * (1 - v / top);
   let g = '';
   for (let t = 0; t <= top; t += step) g += `<line class="gl" x1="${L}" x2="${W}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
   const lab = pts.length > 14 ? 7 : 1;
   pts.forEach((p, i) => {
-    const x = L + i * cw + (cw - bw) / 2, h = Math.max(0, y(0) - y(p.v)), r = Math.min(4, bw / 2, h);
+    const x = L + i * cw + (cw - bw) / 2, h = p.v == null ? 0 : Math.max(0, y(0) - y(p.v)), r = Math.min(4, bw / 2, h);
     const d = h ? `M${x},${y(0)}V${y(p.v) + r}Q${x},${y(p.v)} ${x + r},${y(p.v)}H${x + bw - r}Q${x + bw},${y(p.v)} ${x + bw},${y(p.v) + r}V${y(0)}Z` : '';
     g += `<rect class="hit" x="${L + i * cw}" y="${T}" width="${cw}" height="${H - T - B}" data-i="${i}"/><path class="bar${soft && soft(p, i) ? ' soft' : ''}" d="${d}"/>`;
     if ((pts.length - 1 - i) % lab === 0) g += `<text class="ax" x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${esc(md(p.d))}</text>`;
@@ -593,8 +593,8 @@ function barChart(el, pts, soft){  // pts: [{d:'YYYY-MM-DD', v:n}] · 한 계열
   const tip = box.querySelector('.vtip');
   box.querySelectorAll('.hit').forEach(h => {
     h.addEventListener('mouseenter', () => { const p = pts[+h.dataset.i], bx = +h.getAttribute('x') + cw / 2;
-      tip.innerHTML = `${esc(md(p.d))} · <b>${p.v.toLocaleString()}</b>회${soft && soft(p, +h.dataset.i) ? ' (집계 중)' : ''}`;
-      tip.style.left = bx / W * 100 + '%'; tip.style.top = y(p.v) / H * 100 + '%'; tip.style.display = 'block'; });
+      tip.innerHTML = p.v == null ? `${esc(md(p.d))} · 기록 없음` : `${esc(md(p.d))} · <b>${p.v.toLocaleString()}</b>회${soft && soft(p, +h.dataset.i) ? ' (집계 중)' : ''}`;
+      tip.style.left = bx / W * 100 + '%'; tip.style.top = y(p.v || 0) / H * 100 + '%'; tip.style.display = 'block'; });
     h.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
   });
 }
@@ -608,11 +608,13 @@ const VD = VW.daily || [], SNAP = Object.entries(VW.shorts_snap || {});
 const vsum = a => a.reduce((s, p) => s + p.v, 0), last7 = vsum(VD.slice(-7)), prev7 = vsum(VD.slice(-14, -7));
 $('vgnote').textContent = ` GA4 · 최근 ${VW.days || 28}일 · 옅은 막대는 아직 집계 중`;
 $('vghead').innerHTML = `<span>최근 7일 <b>${last7.toLocaleString()}</b>회</span><span>그 전 7일 ${prev7.toLocaleString()}회</span><span>하루 최고 ${Math.max(0, ...VD.map(p => p.v))}회</span>`;
-const shPts = SNAP.map(([d, v], i) => ({d, v: i ? Math.max(0, v - SNAP[i - 1][1]) : v}));
+const shMap = Object.fromEntries(SNAP.map(([d, v], i) => [d, i ? Math.max(0, v - SNAP[i - 1][1]) : v])), shPts = [];
+if (SNAP.length) { const t0 = new Date(SNAP[0][0]), t1 = new Date(VD.length ? VD[VD.length - 1].d : SNAP[SNAP.length - 1][0]);
+  for (let t = new Date(Math.min(t0, t1 - 13 * 864e5)); t <= t1; t = new Date(+t + 864e5)) { const d = t.toISOString().slice(0, 10); shPts.push({d, v: d in shMap ? shMap[d] : null}); } }
 $('vgshhead').innerHTML = `<span>누적 <b>${(VW.shorts_total || 0).toLocaleString()}</b>회</span><span>${SNAP.length < 2 ? `${esc(md(SNAP[0]?.[0] || ''))}부터 기록 시작 · 하루 한 번 갱신되면 날짜별 막대가 쌓여요` : `기록 ${SNAP.length}일`}</span>`;
 function drawViews(){ if (!$('v-views').classList.contains('on')) return;
   barChart('vgpost', VD, (p, i) => i >= VD.length - 2);
-  barChart('vgsh', shPts, (p, i) => i === 0);  // 첫 막대는 기록 시작 전까지 쌓인 누적
+  barChart('vgsh', shPts, p => SNAP.length && p.d === SNAP[0][0]);  // 첫 기록 막대는 그때까지 쌓인 누적(옅게)
 }
 $('vwsh').innerHTML = vsh.length ? vsh.map(v => { const y = safeUrl(v.youtube);
   return `<li><span class="t">${y ? `<a href="${esc(y)}" target="_blank" rel="noopener">${esc(v.title)}</a>` : esc(v.title)}<span class="d">${v.state === '예약' ? esc(md(v.public_at)) + ' 공개 예정' : '공개 ' + esc(md(v.public_at))}${v.likes != null ? ` · 좋아요 ${v.likes}` : ''}</span></span><span class="v">${v.views != null ? `<b>${v.views.toLocaleString()}</b>회` : '<small>공개 후</small>'}</span></li>`; }).join('')
@@ -623,7 +625,7 @@ $('vwptag').textContent = `합계 ${(VW.posts_total || 0).toLocaleString()}회`;
 $('vwpost').innerHTML = VP.length ? VP.map(t => { const l = safeUrl(t.link);
   return `<li><span class="t">${l ? `<a href="${esc(l)}" target="_blank" rel="noopener">${esc(t.title)}</a>` : esc(t.title)}<span class="d">${t.short ? '쇼츠 ' + (t.short === '공개' ? (t.short_views ?? 0).toLocaleString() + '회' : esc(t.short)) : '쇼츠 없음'}</span></span><span class="v"><b>${t.views.toLocaleString()}</b>회</span></li>`; }).join('')
   : '<li class="empty">조회수 자료가 없어요. python dashboard_builder.py views</li>';
-listMore('vwsh', 'vwshmore', 5, '쇼츠'); listMore('vwpost', 'vwpmore', 6, '글');
+listMore('vwsh', 'vwshmore', 6, '쇼츠'); listMore('vwpost', 'vwpmore', 6, '글');
 new MutationObserver(drawViews).observe($('v-views'), {attributes: true, attributeFilter: ['class']});
 addEventListener('resize', drawViews); drawViews();
 
