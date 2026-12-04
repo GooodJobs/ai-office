@@ -195,9 +195,10 @@ ul{list-style:none;margin:0;padding:0}
 .idx .e em{font-style:normal;color:var(--muted)}
 
 /* 발행·리모델링·로그 */
-#v-pub,#v-short,#v-rem,#v-log{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+#v-pub,#v-short,#v-views,#v-rem,#v-log{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 .list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:13.5px}
 .list li:first-child{border-top:0}
+#v-views .list .v{white-space:nowrap;font-size:13px;color:var(--mute,#888)} #v-views .list .v b{font-size:15px;color:inherit}
 #v-short .col{display:flex;flex-direction:column;gap:16px;min-height:0} #v-short .col > #shneed{flex:none}
 #shtodo li{cursor:pointer} #shtodo li:hover .t{color:var(--accent)}
 .need li{justify-content:flex-start} .need li::before{content:'□';color:var(--muted);flex:none}
@@ -292,6 +293,11 @@ ul{list-style:none;margin:0;padding:0}
         <div class="card"><h2>업로드·예약 현황<span class="tag" id="shtag"></span></h2><div class="body"><ul class="list" id="shlist"></ul></div></div>
       </div>
       <div class="card"><h2>쇼츠 만들 글<small> 방문 많은 순 · 누르면 요청 문구가 복사돼요</small><span class="tag" id="shtodotag"></span></h2><div class="body"><ul class="list" id="shtodo"></ul></div></div>
+    </section>
+
+    <section class="view" id="v-views" data-name="조회수">
+      <div class="card"><h2>쇼츠 조회수<small> 유튜브 · 공개된 영상만</small><span class="tag" id="vwshtag"></span></h2><div class="body"><ul class="list" id="vwsh"></ul></div><div class="cardnote" id="vwnote"></div></div>
+      <div class="card"><h2>글 조회수<small id="vwdays"></small><span class="tag" id="vwptag"></span></h2><div class="body"><ul class="list" id="vwpost"></ul></div></div>
     </section>
 
     <section class="view" id="v-rem" data-name="리모델링">
@@ -530,6 +536,7 @@ $('sched').innerHTML = S.length ? S.map(s => { const u = safeUrl(s.link);
 $('queue').innerHTML = Q.length ? Q.map(q => `<li><span class="t">${esc(q.keyword)}</span>${pill(q.status)}</li>`).join('') : '<li class="empty">선택된 키워드가 없어요. 키워드 탭에서 승인하면 여기에 쌓여요.</li>';
 
 // ---- 쇼츠 (data/shorts_history.json → dashboard_builder.py shorts)
+const VW = D.views || {}, VP = VW.posts || [];
 const SH = D.shorts || {}, SV = SH.videos || [], ST = SH.todo || [], SN = SH.needs || [];
 const md = s => s ? s.slice(5, 10).replace('-', '/') + (s.length > 10 ? ' ' + s.slice(11, 16) : '') : '';
 const svWait = SV.filter(v => v.state === '예약'), svNext = svWait[0], stLeft = ST.filter(t => !t.skip);
@@ -537,18 +544,33 @@ const shReq = t => `${t.title} (글 ${t.id}) 쇼츠 만들어줘`;
 $('shcard').innerHTML = `<h2>유튜브 쇼츠<button class="more" data-go="v-short">전체 ›</button></h2>
   <div class="meter"><span class="nm">공개</span><span></span><span class="v"><b>${SV.filter(v => v.state === '공개').length}</b>편</span></div>
   <div class="meter"><span class="nm">예약</span><span></span><span class="v"><b>${svWait.length}</b>편</span></div>
+  <div class="meter"><span class="nm">쇼츠 조회수</span><span></span><span class="v"><b>${(VW.shorts_total || 0).toLocaleString()}</b>회</span></div>
+  <div class="meter"><span class="nm">글 조회수(${VW.days || 28}일)</span><span></span><span class="v"><b>${(VW.posts_total || 0).toLocaleString()}</b>회</span></div>
   <div class="meter"><span class="nm">만들 글</span><span></span><span class="v"><b>${stLeft.length}</b>편</span></div>
   <div class="cardnote">${svNext ? `다음 공개 <b>${esc(md(svNext.public_at))}</b> · ${esc(svNext.title)}` : '예약된 쇼츠가 없어요'}${SN.length ? ` · 필요한 것 ${SN.length}개` : ''}</div>`;
 $('shneed').innerHTML = `<h2>쇼츠에 필요한 것<span class="tag">${SN.length}개</span></h2><ul class="list need">${SN.map(n => `<li><span>${esc(n)}</span></li>`).join('') || '<li class="empty">지금 필요한 것이 없어요.</li>'}</ul>
   <div class="cardnote">${SH.at ? esc(md(SH.at)) + ' 갱신' : '아직 갱신 전'} · <a href="${esc(safeUrl(SH.channel))}" target="_blank" rel="noopener">채널 열기</a></div>`;
 $('shtag').textContent = `공개 ${SV.length - svWait.length} · 예약 ${svWait.length}`;
 $('shlist').innerHTML = SV.length ? SV.map(v => { const y = safeUrl(v.youtube), b = safeUrl(v.blog);
-  return `<li><span class="t">${y ? `<a href="${esc(y)}" target="_blank" rel="noopener">${esc(v.title)}</a>` : esc(v.title)}<span class="d">${v.public_at ? esc(md(v.public_at)) + (v.state === '예약' ? ' 공개 예정' : ' 공개') : '업로드 전'} · ${esc(v.seconds)}초${b ? ` · <a href="${esc(b)}" target="_blank" rel="noopener">블로그 글</a>` : ''}</span></span>${pill(v.state === '공개' ? '공개완료' : v.state)}</li>`; }).join('')
+  return `<li><span class="t">${y ? `<a href="${esc(y)}" target="_blank" rel="noopener">${esc(v.title)}</a>` : esc(v.title)}<span class="d">${v.public_at ? esc(md(v.public_at)) + (v.state === '예약' ? ' 공개 예정' : ' 공개') : '업로드 전'} · ${esc(v.seconds)}초${v.views != null ? ` · 조회 <b>${v.views.toLocaleString()}</b>회` : ''}${b ? ` · <a href="${esc(b)}" target="_blank" rel="noopener">블로그 글</a>` : ''}</span></span>${pill(v.state === '공개' ? '공개완료' : v.state)}</li>`; }).join('')
   : '<li class="empty">아직 만든 쇼츠가 없어요.</li>';
 $('shtodotag').textContent = `${stLeft.length}편`;
 $('shtodo').innerHTML = ST.length ? ST.map(t => `<li data-q="${esc(shReq(t))}" title="누르면 요청 문구 복사"><span class="t">${esc(t.title)}<span class="d">방문 ${t.visits}회 · 발행 ${esc(md(t.date))}${t.skip ? ' · ' + esc(t.skip) : ''}</span></span>${pill(t.skip ? '제외' : '대기')}</li>`).join('')
   : '<li class="empty">쇼츠가 없는 글이 없어요.</li>';
 $('shtodo').addEventListener('click', e => { const li = e.target.closest('li[data-q]'); if (li) copyText(li.dataset.q); });
+
+// ---- 조회수 (dashboard_builder.py views: 유튜브 Data API + GA4)
+const vsh = SV.filter(v => v.youtube).slice().sort((a, b) => (b.views ?? -1) - (a.views ?? -1));
+$('vwshtag').textContent = `합계 ${(VW.shorts_total || 0).toLocaleString()}회`;
+$('vwsh').innerHTML = vsh.length ? vsh.map(v => { const y = safeUrl(v.youtube);
+  return `<li><span class="t">${y ? `<a href="${esc(y)}" target="_blank" rel="noopener">${esc(v.title)}</a>` : esc(v.title)}<span class="d">${v.state === '예약' ? esc(md(v.public_at)) + ' 공개 예정' : '공개 ' + esc(md(v.public_at))}${v.likes != null ? ` · 좋아요 ${v.likes}` : ''}</span></span><span class="v">${v.views != null ? `<b>${v.views.toLocaleString()}</b>회` : '<small>공개 후</small>'}</span></li>`; }).join('')
+  : '<li class="empty">업로드한 쇼츠가 없어요.</li>';
+$('vwnote').innerHTML = VW.at ? `${esc(md(VW.at))} 갱신${VW.yt_ok ? '' : ' · 유튜브 조회 실패'}${VW.ga_ok ? '' : ' · GA4 조회 실패'} · 쇼츠 갱신 때 함께 바뀌어요` : '아직 갱신 전';
+$('vwdays').textContent = ` 최근 ${VW.days || 28}일 · GA4 · 쇼츠 있는 글은 쇼츠 조회수도 표시`;
+$('vwptag').textContent = `합계 ${(VW.posts_total || 0).toLocaleString()}회`;
+$('vwpost').innerHTML = VP.length ? VP.map(t => { const l = safeUrl(t.link);
+  return `<li><span class="t">${l ? `<a href="${esc(l)}" target="_blank" rel="noopener">${esc(t.title)}</a>` : esc(t.title)}<span class="d">${t.short ? '쇼츠 ' + (t.short === '공개' ? (t.short_views ?? 0).toLocaleString() + '회' : esc(t.short)) : '쇼츠 없음'}</span></span><span class="v"><b>${t.views.toLocaleString()}</b>회</span></li>`; }).join('')
+  : '<li class="empty">조회수 자료가 없어요. python dashboard_builder.py views</li>';
 
 // ---- 리모델링
 const REM = ['미완료', '검수중', '완료'];
