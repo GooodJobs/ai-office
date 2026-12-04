@@ -261,19 +261,21 @@ ul{list-style:none;margin:0;padding:0}
 @media (max-width:1500px){#live{display:none}}
 
 /* 첫 화면: KPI 4칸 · 차트 2개 · 통합 표 (페이지 스크롤 없이 한 화면) */
-#v-home{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(180px,30%) minmax(0,1fr);gap:16px}
+#v-home{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(150px,24%) minmax(0,1fr);gap:14px}
+.app.home{gap:12px} .app.home .hello{grid-template-columns:auto 1fr;justify-content:start} .app.home .hello > div:first-child{display:flex;align-items:baseline;gap:14px}
+.app.home .hello h1{font-size:20px} .app.home .hello .mid,.app.home .team{display:none}
 .kpi4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.kc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;font:inherit;color:inherit;min-width:0}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;text-align:left;font:inherit;color:inherit;min-width:0}
 button.kc{cursor:pointer} button.kc:hover{border-color:var(--accent)}
 .kc .kh{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kc .ki{grid-row:span 2;width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
+.kc .ki{grid-row:span 2;width:38px;height:38px;border-radius:10px;display:grid;place-items:center}
 .kc .ki svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.kc .kv{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.kc .kv{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
 .kc .kv small{font-size:15px;font-weight:600;color:var(--muted);margin-left:2px}
 .kc .kb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:4px}
 .kc .kb .pill{font-size:11px;padding:2px 8px}
 .charts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;min-height:0}
-.charts .card{padding:16px 20px}
+.charts .card{padding:14px 20px}
 .charts h2{margin-bottom:8px}
 .donut{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:28px}
 .donut svg{height:100%;max-height:180px;aspect-ratio:1;flex:none;min-height:0}
@@ -288,7 +290,7 @@ button.kc{cursor:pointer} button.kc:hover{border-color:var(--accent)}
 .tchart .ln{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 .tchart .bp{fill:var(--accent);opacity:.28} .tchart .bs{fill:#8B5CF6;opacity:.6} .tchart .hit{fill:transparent}
 .tchart .hit:hover{fill:var(--soft);opacity:.6}
-.board{padding:16px 20px}
+.board{padding:14px 20px}
 .bhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;flex:none}
 .bhead h2{margin:0 6px 0 0}
 .bhead .filters{margin:0} .bhead .filters button{padding:4px 12px;font-size:12px}
@@ -298,7 +300,7 @@ table.bt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
 .bt th{background:var(--soft);color:var(--muted);font-weight:600;font-size:12px;text-align:left;padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bt th:first-child{border-radius:8px 0 0 8px} .bt th:last-child{border-radius:0 8px 8px 0}
 .bt th[data-s]{cursor:pointer} .bt th[data-s]:hover,.bt th.on{color:var(--ink)}
-.bt td{padding:0 10px;height:40px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt td{padding:0 10px;height:37px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bt tr:hover td{background:var(--soft)}
 .bt td.t a{text-decoration:none;font-weight:600} .bt td.t a:hover{color:var(--accent)}
 .bt .num{color:var(--sub);font-variant-numeric:tabular-nums}
@@ -446,6 +448,7 @@ const pending = RS.filter(r => r.kind === '발굴' && r.status === '승인대기
 const views = [...document.querySelectorAll('.view')];
 function go(id){
   views.forEach(v => v.classList.toggle('on', v.id === id));
+  document.querySelector('.app').classList.toggle('home', id === 'v-home');  // 첫 화면은 인사말 줄을 한 줄로 줄여 표 자리를 넓힘
   document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === id));
   $('mid').textContent = id === 'v-todo' ? '오늘 할 일' : views.find(v => v.id === id).dataset.name;
   history.replaceState(null, '', '#' + id);
@@ -907,7 +910,7 @@ drawResearch();
     chips();
     const q = fq.trim().toLowerCase();
     const rows = BR.filter(r => (fc === '전체' || r.cat === fc) && (!fp || r.prio === fp) && (!q || r.title.toLowerCase().includes(q) || String(r.id) === q)).sort(cmp);
-    const box = $('btbl'), per = Math.max(4, Math.floor(((box.clientHeight || 440) - 34) / 41)), pages = Math.max(1, Math.ceil(rows.length / per));
+    const box = $('btbl'), per = Math.max(4, Math.floor(((box.clientHeight || 440) - 34) / 38)), pages = Math.max(1, Math.ceil(rows.length / per));
     pg = Math.min(pg, pages - 1);
     const th = (k, n, cls = '') => `<th class="${cls}${sk === k ? ' on' : ''}" ${k ? `data-s="${k}"` : ''}>${n}${sk === k ? (sd > 0 ? ' ↓' : ' ↑') : ''}</th>`;
     box.innerHTML = `<table class="bt"><colgroup><col style="width:58px"><col><col class="c-cat" style="width:120px"><col class="c-date" style="width:86px"><col class="c-idx" style="width:76px"><col class="c-gsc" style="width:118px"><col style="width:128px"><col style="width:66px"><col style="width:184px"></colgroup>
