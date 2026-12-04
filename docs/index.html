@@ -913,7 +913,7 @@ drawResearch();
     const box = $('btbl'), per = Math.max(4, Math.floor(((box.clientHeight || 440) - 34) / 38)), pages = Math.max(1, Math.ceil(rows.length / per));
     pg = Math.min(pg, pages - 1);
     const th = (k, n, cls = '') => `<th class="${cls}${sk === k ? ' on' : ''}" ${k ? `data-s="${k}"` : ''}>${n}${sk === k ? (sd > 0 ? ' ↓' : ' ↑') : ''}</th>`;
-    box.innerHTML = `<table class="bt"><colgroup><col style="width:58px"><col><col class="c-cat" style="width:120px"><col class="c-date" style="width:86px"><col class="c-idx" style="width:76px"><col class="c-gsc" style="width:118px"><col style="width:128px"><col style="width:66px"><col style="width:184px"></colgroup>
+    box.innerHTML = `<table class="bt"><colgroup><col style="width:58px"><col><col class="c-cat" style="width:120px"><col class="c-date" style="width:86px"><col class="c-idx" style="width:76px"><col class="c-gsc" style="width:112px"><col style="width:140px"><col style="width:66px"><col style="width:200px"></colgroup>
       <thead><tr>${th('id', 'ID')}${th('', '제목')}${th('', '카테고리', 'c-cat')}${th('date', '발행일', 'c-date')}${th('', '구글 색인', 'c-idx')}${th('imp', '노출·클릭·순위', 'c-gsc')}${th('prio', '우선순위')}${th('', '쇼츠')}<th style="text-align:right">실행</th></tr></thead>
       <tbody>${rows.slice(pg * per, pg * per + per).map(r => { const l = safeUrl(r.link), m = r.gsc;
         return `<tr><td class="num">${r.id}</td><td class="t"><a href="${esc(l)}" target="_blank" rel="noopener" title="${esc(r.title)}">${esc(r.title)}</a></td>
