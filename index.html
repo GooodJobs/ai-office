@@ -320,7 +320,8 @@ table.bt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px}
 @media (max-width:760px){
   .srch{display:none}
   .charts{grid-template-columns:1fr} .charts .card{height:230px} .board{height:560px}
-  .bt .c-date,.bt .c-gsc{display:none}
+  .bt .c-date,.bt .c-gsc,.bt .c-act,.bt .c-sh{display:none}
+  .app.home .hello > div:first-child{flex-wrap:wrap;gap:4px 12px} .donut{gap:16px} .donut svg{max-height:140px}
 }
 </style>
 </head>
@@ -913,16 +914,16 @@ drawResearch();
     const box = $('btbl'), per = Math.max(4, Math.floor(((box.clientHeight || 440) - 34) / 38)), pages = Math.max(1, Math.ceil(rows.length / per));
     pg = Math.min(pg, pages - 1);
     const th = (k, n, cls = '') => `<th class="${cls}${sk === k ? ' on' : ''}" ${k ? `data-s="${k}"` : ''}>${n}${sk === k ? (sd > 0 ? ' ↓' : ' ↑') : ''}</th>`;
-    box.innerHTML = `<table class="bt"><colgroup><col style="width:58px"><col><col class="c-cat" style="width:120px"><col class="c-date" style="width:86px"><col class="c-idx" style="width:76px"><col class="c-gsc" style="width:112px"><col style="width:140px"><col style="width:66px"><col style="width:200px"></colgroup>
-      <thead><tr>${th('id', 'ID')}${th('', '제목')}${th('', '카테고리', 'c-cat')}${th('date', '발행일', 'c-date')}${th('', '구글 색인', 'c-idx')}${th('imp', '노출·클릭·순위', 'c-gsc')}${th('prio', '우선순위')}${th('', '쇼츠')}<th style="text-align:right">실행</th></tr></thead>
+    box.innerHTML = `<table class="bt"><colgroup><col style="width:58px"><col><col class="c-cat" style="width:120px"><col class="c-date" style="width:86px"><col class="c-idx" style="width:76px"><col class="c-gsc" style="width:112px"><col style="width:140px"><col class="c-sh" style="width:66px"><col class="c-act" style="width:200px"></colgroup>
+      <thead><tr>${th('id', 'ID')}${th('', '제목')}${th('', '카테고리', 'c-cat')}${th('date', '발행일', 'c-date')}${th('', '구글 색인', 'c-idx')}${th('imp', '노출·클릭·순위', 'c-gsc')}${th('prio', '우선순위')}${th('', '쇼츠', 'c-sh')}<th class="c-act" style="text-align:right">실행</th></tr></thead>
       <tbody>${rows.slice(pg * per, pg * per + per).map(r => { const l = safeUrl(r.link), m = r.gsc;
         return `<tr><td class="num">${r.id}</td><td class="t"><a href="${esc(l)}" target="_blank" rel="noopener" title="${esc(r.title)}">${esc(r.title)}</a></td>
           <td class="c-cat">${esc(r.catname || '-')}</td><td class="num c-date">${esc(r.date.slice(2).replace(/-/g, '.'))}</td>
           <td class="c-idx">${r.google === true ? '<span class="pill p-ok">색인</span>' : r.google === false ? '<span class="pill p-idle">미색인</span>' : '-'}</td>
           <td class="num c-gsc" title="노출 · 클릭 · 평균 게재순위">${m ? `${m.imp.toLocaleString()} · ${m.clk.toLocaleString()} · ${m.pos ?? '-'}` : '-'}</td>
           <td>${r.prio ? `<span class="pill ${PR[r.prio][0]}">${PR[r.prio][1]}</span>` : m ? '<span class="pill p-ok">양호</span>' : '-'}</td>
-          <td>${r.mp4 ? '<span class="pill p-ok">완료</span>' : '<span class="pill p-idle">대기</span>'}</td>
-          <td><div class="act">${btn('shorts', r)}${btn('verify', r)}</div></td></tr>`; }).join('') || `<tr><td colspan="9" class="empty">조건에 맞는 글이 없어요.</td></tr>`}</tbody></table>`;
+          <td class="c-sh">${r.mp4 ? '<span class="pill p-ok">완료</span>' : '<span class="pill p-idle">대기</span>'}</td>
+          <td class="c-act"><div class="act">${btn('shorts', r)}${btn('verify', r)}</div></td></tr>`; }).join('') || `<tr><td colspan="9" class="empty">조건에 맞는 글이 없어요.</td></tr>`}</tbody></table>`;
     $('bpage').innerHTML = `${rows.length}편 · ${pg + 1} / ${pages}쪽 <button data-pg="-1" ${pg ? '' : 'disabled'} aria-label="이전 쪽">‹</button><button data-pg="1" ${pg < pages - 1 ? '' : 'disabled'} aria-label="다음 쪽">›</button>`;
   }
   const home = $('v-home');
