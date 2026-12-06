@@ -108,6 +108,9 @@ h2 .tag{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted);backg
 .cg .d.sch{border-color:var(--accent);color:var(--accent);font-weight:700;cursor:help}
 .cg .d.mk{background:var(--warn-soft);color:var(--warn);border-color:var(--warn);font-weight:700;cursor:help}
 .cg .d.today{box-shadow:inset 0 0 0 2px var(--ink)}
+.cg .d{position:relative} .cg .d.sh{background:rgba(139,92,246,.16);color:#7C3AED;font-weight:700;cursor:help}
+.cg .d.shd::after{content:"";position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#8B5CF6;box-shadow:0 0 0 1.5px var(--card)}
+.lg.sh{background:rgba(139,92,246,.35);border:1px solid #8B5CF6;margin-left:6px}
 .cal .cardnote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lg.mk{background:var(--warn-soft);border:1px solid var(--warn)}
 .lg{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 4px 0 0;vertical-align:-1px}
@@ -480,21 +483,24 @@ const CALP = [...S, ...((D.categories || {}).posts || []).map(p => ({...p, title
 const seenT = new Set();
 CALP.forEach(s => { const d = parse(s.date); if (isNaN(d) || seenT.has(s.title)) return; seenT.add(s.title); (byDay[ymd(d)] = byDay[ymd(d)] || []).push(s); });
 const MARKS = D.marks || [];
+// 쇼츠 공개일(예약 포함) = 보라색. 글과 같은 날이면 글 색 위에 보라 점.
+const shDay = {};
+((D.shorts || {}).videos || []).forEach(v => { const k = String(v.public_at || '').slice(0, 10); if (k) (shDay[k] = shDay[k] || []).push(v); });
 let calM = new Date(now.getFullYear(), now.getMonth(), 1);
 function drawCal(){
   const y = calM.getFullYear(), mo = calM.getMonth(), first = new Date(y, mo, 1).getDay(), n = new Date(y, mo + 1, 0).getDate();
   const cells = [...Array(first)].map(() => '<span></span>');
-  let cnt = 0;
+  let cnt = 0, scnt = 0;
   for (let d = 1; d <= n; d++) {
-    const key = ymd(new Date(y, mo, d)), ps = byDay[key] || [], fut = ps.some(p => parse(p.date) > now);
-    cnt += ps.length;
-    cells.push(`<span class="d${ps.length ? (fut ? ' sch' : ' pub') : ''}${MARKS.some(m => m.date === key) ? ' mk' : ''}${key === ymd(now) ? ' today' : ''}" title="${esc(MARKS.filter(m => m.date === key).map(m => '[목표] ' + m.label).concat(ps.map(p => (parse(p.date) > now ? '[예약] ' : '[발행] ') + p.title)).join('\n'))}">${d}</span>`);
+    const key = ymd(new Date(y, mo, d)), ps = byDay[key] || [], fut = ps.some(p => parse(p.date) > now), ss = shDay[key] || [];
+    cnt += ps.length; scnt += ss.length;
+    cells.push(`<span class="d${ps.length ? (fut ? ' sch' : ' pub') : ''}${ss.length ? (ps.length ? ' shd' : ' sh') : ''}${MARKS.some(m => m.date === key) ? ' mk' : ''}${key === ymd(now) ? ' today' : ''}" title="${esc(MARKS.filter(m => m.date === key).map(m => '[목표] ' + m.label).concat(ps.map(p => (parse(p.date) > now ? '[예약] ' : '[발행] ') + p.title), ss.map(v => (v.state === '공개' ? '[쇼츠] ' : '[쇼츠 예약] ') + v.title)).join('\n'))}">${d}</span>`);
   }
   const nextMk = MARKS.filter(m => m.date >= ymd(now))[0];
   const next = S.filter(s => parse(s.date) > now).sort((a, b) => parse(a.date) - parse(b.date))[0];
-  $('cal').innerHTML = `<h2>발행 캘린더<span class="tag">${mo + 1}월 ${cnt}편</span><button class="nv" data-m="-1" aria-label="이전 달">‹</button><button class="nv" data-m="1" aria-label="다음 달">›</button></h2>
+  $('cal').innerHTML = `<h2>발행 캘린더<span class="tag">${mo + 1}월 글 ${cnt} · 쇼츠 ${scnt}</span><button class="nv" data-m="-1" aria-label="이전 달">‹</button><button class="nv" data-m="1" aria-label="다음 달">›</button></h2>
     <div class="cg">${'일월화수목금토'.split('').map(w => `<b>${w}</b>`).join('')}${cells.join('')}</div>
-    <div class="cardnote"><i class="lg pub"></i>발행 <i class="lg sch"></i>예약 <i class="lg mk"></i>목표${nextMk ? ` · ${esc(nextMk.date.slice(5).replace('-', '/'))} ${esc(nextMk.label)}` : next ? ` · 다음 ${esc(next.date.slice(5, 10).replace('-', '/'))} ${esc(next.title)}` : ''}</div>`;
+    <div class="cardnote"><i class="lg pub"></i>발행 <i class="lg sch"></i>예약 <i class="lg sh"></i>쇼츠 <i class="lg mk"></i>목표${nextMk ? ` · ${esc(nextMk.date.slice(5).replace('-', '/'))} ${esc(nextMk.label)}` : next ? ` · 다음 ${esc(next.date.slice(5, 10).replace('-', '/'))} ${esc(next.title)}` : ''}</div>`;
 }
 // ---- 구글 색인 요청 목록: 줄 클릭 = 주소 복사. 복사한 줄은 그날 자정에 목록에서 사라지고,
 //      예약 글은 발행 시각이 지나면 목록에 저절로 들어온다. (복사 기록은 이 기기 브라우저에만 저장)
