@@ -494,7 +494,7 @@ function drawCal(){
   for (let d = 1; d <= n; d++) {
     const key = ymd(new Date(y, mo, d)), ps = byDay[key] || [], fut = ps.some(p => parse(p.date) > now), ss = shDay[key] || [];
     cnt += ps.length; scnt += ss.length;
-    cells.push(`<span class="d${ps.length ? (fut ? ' sch' : ' pub') : ''}${ss.length ? (ps.length ? ' shd' : ' sh') : ''}${MARKS.some(m => m.date === key) ? ' mk' : ''}${key === ymd(now) ? ' today' : ''}" title="${esc(MARKS.filter(m => m.date === key).map(m => '[목표] ' + m.label).concat(ps.map(p => (parse(p.date) > now ? '[예약] ' : '[발행] ') + p.title), ss.map(v => (v.state === '공개' ? '[쇼츠] ' : '[쇼츠 예약] ') + v.title)).join('\n'))}">${d}</span>`);
+    cells.push(`<span class="d${ps.length ? (fut ? ' sch' : ' pub') : ''}${ss.length ? (ps.length || MARKS.some(m => m.date === key) ? ' shd' : ' sh') : ''}${MARKS.some(m => m.date === key) ? ' mk' : ''}${key === ymd(now) ? ' today' : ''}" title="${esc(MARKS.filter(m => m.date === key).map(m => '[목표] ' + m.label).concat(ps.map(p => (parse(p.date) > now ? '[예약] ' : '[발행] ') + p.title), ss.map(v => (v.state === '공개' ? '[쇼츠] ' : '[쇼츠 예약] ') + v.title)).join('\n'))}">${d}</span>`);
   }
   const nextMk = MARKS.filter(m => m.date >= ymd(now))[0];
   const next = S.filter(s => parse(s.date) > now).sort((a, b) => parse(a.date) - parse(b.date))[0];
