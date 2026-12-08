@@ -567,10 +567,10 @@ const futSum = CAT.reduce((a, c) => a + (c.future || 0), 0), allSum = catSum + f
 const ORDER = ['apple-ios', 'galaxy-mobile', 'life-it'];
 const cats = [...CAT].sort((a, b) => ORDER.indexOf(a.slug) - ORDER.indexOf(b.slug));
 const low = cats.length ? cats.reduce((a, c) => c.count < a.count ? c : a) : null;
-$('catcard').innerHTML = `<h2>카테고리별 발행 균형<span class="tag">발행 ${catSum}편${futSum ? ` · 예약 ${futSum}편` : ''}</span></h2>` + (cats.length ? cats.map(c => {
+$('catcard').innerHTML = `<h2>카테고리별 발행 균형<span class="tag">발행 ${catSum}편</span></h2>` + (cats.length ? cats.map(c => {
   const p = catSum ? Math.round(c.count / catSum * 100) : 0, f = c.future || 0, t = allSum ? Math.round((c.count + f) / allSum * 100) : 0;
   return `<div class="meter" title="${futSum ? `예약 ${f}편 포함하면 ${c.count + f}편 · ${t}%` : ''}"><span class="nm">${esc(c.name)}</span><span></span><span class="v"><b>${c.count}</b>편 · ${p}%${futSum ? ` <span class="fu">(${t}%)</span>` : ''}</span><div class="bar two">${futSum ? `<i class="fu" style="width:${t}%"></i>` : ''}<i style="width:${p}%"></i></div></div>`;
-}).join('') + (futSum ? '<div class="cardnote">진한 막대 = 발행 글, 옅은 막대·(괄호) = 예약 글까지 포함한 비율</div>' : '') + (low ? `<div class="cardnote">다음 글감은 <b>${esc(low.name)}</b> 쪽을 늘리면 균형이 좋아져요</div>` : '')
+}).join('') + (futSum ? `<div class="cardnote">옅은 막대·(괄호) = 예약 ${futSum}편까지 포함한 비율</div>` : '') + (low ? `<div class="cardnote">다음 글감은 <b>${esc(low.name)}</b> 쪽을 늘리면 균형이 좋아져요</div>` : '')
   : '<div class="empty">아직 집계 전이에요. 매주 월요일 9시 색인 점검 때 자동으로 채워져요.</div>');
 
 // ---- 가운데: 오늘 할 일
