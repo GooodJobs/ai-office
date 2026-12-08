@@ -80,6 +80,7 @@ h2 .tag{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted);backg
 .meter .ch{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
 .meter .ch.up{color:var(--ok)} .meter .ch.dn{color:var(--bad)}
 .meter .nt{grid-column:1/-1;font-size:11.5px;color:var(--muted);margin-top:-2px}
+.meter .nt.tv{color:var(--sub)} .meter .nt.tv b.wv{color:var(--ink);font-size:13px}
 .cardnote{font-size:12px;color:var(--muted);margin-top:8px;flex:none}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .kpis b{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.1}
@@ -534,14 +535,20 @@ $('ads').classList.toggle('ing', pct < 100);
 // ---- 왼쪽 위: 검색엔진 3사 색인 현황 (직전 확인 대비 변화량)
 const IX = D.index || {}, ENG = [['google', '구글'], ['bing', '빙'], ['naver', '네이버']];
 const lastAt = Object.values(IX).map(x => x.at).filter(Boolean).sort().pop();
+// 엔진별 주간 검색 방문(GA4) + 빙 노출 (index_status.py traffic, 2026-12-09). 네이버 노출은 공개 API 가 없어 방문으로 대신
+const TR = D.traffic || {}, TW = (TR.weeks || []).slice(-3), TB = TR.bing || {};
+const wkLabel = w => w.start.slice(5).replace('-', '/') + '~';
+const visits = k => TW.length ? '방문 ' + TW.slice().reverse().map((w, i) => i === 0 ? `<b class="wv">${w[k]}</b>${w.days < 7 ? `(${w.days}일)` : ''}` : `${w[k]}`).join(' ← ') + ' <small>주별</small>' : '';
+const bingNote = () => TB.impr != null ? ` · 노출 ${TB.impr}·클릭 ${TB.clicks}(~${esc(TB.to.slice(5).replace('-', '/'))} 28일)${TB.in_index != null ? ` · 빙 색인 페이지 ${TB.in_index}` : ''}` : '';
 $('ixcard').innerHTML = `<h2>검색엔진 색인 현황<span class="tag">${esc(lastAt ? lastAt.slice(5, 10).replace('-', '/') + ' 확인' : '확인 전')}</span></h2>` + ENG.map(([k, name]) => {
   const x = IX[k] || {}, ok = x.indexed != null && x.total;
   const p = ok ? Math.round(x.indexed / x.total * 100) : 0, d = ok && x.prev != null ? x.indexed - x.prev : null;
   const ch = d == null ? '<span class="ch">변화 기록 전</span>' : `<span class="ch ${d > 0 ? 'up' : d < 0 ? 'dn' : ''}">${d > 0 ? '▲' + d : d < 0 ? '▼' + -d : '변화 없음'}</span>`;
   return `<div class="meter" title="${esc(x.note || '')} ${esc(x.at || '')}"><span class="nm">${name}</span>${ok ? ch : '<span></span>'}
     <span class="v">${ok ? `<b>${x.indexed}</b> / ${x.total}` : '-'}</span><div class="bar"><i style="width:${p}%"></i></div>
-    <span class="nt">${ok ? `${p}% · ${esc(x.note || '')}` : esc(x.note || '아직 확인 전')}</span></div>`;
-}).join('') + '<div class="cardnote">매주 월 09:00 자동 갱신</div>';
+    <span class="nt">${ok ? `${p}% · ${esc(x.note || '')}` : esc(x.note || '아직 확인 전')}</span>
+    ${TW.length ? `<span class="nt tv">${visits(k)}${k === 'bing' ? bingNote() : ''}</span>` : ''}</div>`;
+}).join('') + `<div class="cardnote">매주 월 09:00 자동 갱신${TW.length ? ` · 방문은 검색으로 들어온 횟수(이번 주 ← 지난주 ← 그 전, ${esc(wkLabel(TW[TW.length - 1]))} 주가 이번 주)` : ''}</div>`;
 
 // ---- 왼쪽 아래: 카테고리별 발행 균형
 const CAT = (D.categories || {}).items || [], catSum = CAT.reduce((a, c) => a + c.count, 0);
