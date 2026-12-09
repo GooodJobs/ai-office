@@ -783,7 +783,7 @@ drawResearch();
   const gTone = gI.indexed == null ? 'p-idle' : gI.indexed === 0 ? 'p-bad' : gI.indexed < gI.total ? 'p-warn' : 'p-ok';
   $('kpi').innerHTML = [
     kc('div', '총 발행 글 수', `${BR.length || catSum}<small>편</small>`, 'doc', 'var(--accent)', 'var(--accent-soft)',
-       `<span class="pill ${gTone}">구글 색인 ${gI.indexed ?? '-'} / ${gI.total ?? '-'}</span><span>빙 ${(IX.bing || {}).indexed ?? '-'} · 네이버 ${(IX.naver || {}).indexed ?? '-'}</span>`),
+       `<span class="pill ${gTone}">구글 색인 ${gI.indexed ?? '-'} / ${gI.total ?? '-'}</span><span>네이버 ${(IX.naver || {}).indexed ?? '-'} · 빙 ${(IX.bing || {}).indexed ?? '-'} · 다음 ${(IX.daum || {}).indexed ?? '-'}</span>`),
     kc('button', `글 조회수 (${VW.days || 28}일)`, `${(VW.posts_total || 0).toLocaleString()}<small>회</small>`, 'eye', 'var(--accent)', 'var(--accent-soft)',
        `<span class="pill ${last7 >= prev7 ? 'p-ok' : 'p-warn'}">최근 7일 ${last7.toLocaleString()}</span><span>그 전 7일 ${prev7.toLocaleString()}</span>`, 'data-go="v-views" title="조회수 탭 열기"'),
     kc('button', '쇼츠 제작 완료', `${BD.shorts_made ?? 0}<small>편</small>`, 'play', '#7C3AED', 'rgba(139,92,246,.14)',
