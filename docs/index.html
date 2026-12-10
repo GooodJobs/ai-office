@@ -40,6 +40,7 @@ a.brand:hover{color:var(--accent)}
 .head .eye{order:3;margin-left:auto;font-size:12px;font-weight:600;color:var(--off)}
 .head h1{font-size:28px;font-weight:700;color:var(--ink)}
 .head span{font-size:14px;color:var(--sub)}
+.head .date{order:4;font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap}  /* 날짜: 왼쪽 위 k-keyword 와 같은 크기, 오른쪽 위 */
 .card{background:var(--card);border-radius:12px;padding:16px 24px}
 .card h2{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .card h2 .n{font-size:12px;font-weight:600;color:var(--sub)}
@@ -229,7 +230,7 @@ a.brand:hover{color:var(--accent)}
   <main class="main">
     <!-- 1. AI 운영체제: 카드 하나 = 질문 하나 -->
     <section class="page" id="p-os">
-      <div class="head"><div class="eye">전체 현황 <button class="reset" id="slotReset" title="카드 자리를 처음대로">기본 배치로</button></div><h1 id="today"></h1></div>
+      <div class="head"><div class="eye">전체 현황 <button class="reset" id="slotReset" title="카드 자리를 처음대로">기본 배치로</button></div><b class="date" id="today"></b></div>
       <section class="card sum"><h2>오늘의 요약</h2><p class="brief" id="brief"></p></section>
       <div class="slots" id="slots"></div>
       <div hidden id="cardPool">
