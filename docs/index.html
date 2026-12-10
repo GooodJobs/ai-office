@@ -196,6 +196,17 @@ a.brand:hover{color:var(--accent)}
 .pager button:disabled{color:var(--off);cursor:default}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:14px;padding:12px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
+/* 누르면 전체 내용: 카드·기록 한 줄을 누르면 잘린 글자 없이 크게 보여 줌 (화면 구조는 그대로) */
+#p-os .card,#p-content .card,.hits li{cursor:pointer}
+.full{position:fixed;inset:0;background:rgba(17,17,17,.4);display:none;align-items:center;justify-content:center;padding:24px;z-index:90}
+.full.on{display:flex}
+.full .box{position:relative;background:var(--card);border-radius:12px;width:100%;max-width:760px;max-height:85vh;overflow-y:auto}
+.full .box>*{height:auto!important;max-height:none!important;cursor:default}
+.full .box *{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important}
+.full .box .hits p,.full .box #kwnote{display:block!important}
+.full .box li{list-style:none;padding:16px 24px}
+.full .close{position:absolute;top:8px;right:8px;font:inherit;font-size:20px;line-height:1;color:var(--sub);background:none;border:0;cursor:pointer;padding:8px;border-radius:8px;z-index:1}
+.full .close:hover{background:var(--bg)}
 @media (max-width:860px){
   .slots{grid-template-columns:minmax(0,1fr)}
   #p-os.on,#p-content.on{height:auto}
@@ -523,6 +534,23 @@ $('slots').addEventListener('click', e => {
   if (a) { const k = a.dataset.add; order[+a.closest('.slot').dataset.i] = k; off = off.filter(x => x !== k); saveSlots(); layout(); }
 });
 $('slotReset').onclick = () => { order = DEF.slice(); off = []; localStorage.removeItem(SLOT_KEY); localStorage.removeItem(OFF_KEY); layout(); toast('카드 자리를 처음대로 돌렸어요'); };
+// ---------- 누르면 전체 내용 (잘린 글자 확인용) ----------
+const FULL = document.createElement('div'); FULL.className = 'full'; FULL.innerHTML = '<div class="box"><button class="close" title="닫기">×</button><div id="fullIn"></div></div>';
+document.body.appendChild(FULL);
+const closeFull = () => FULL.classList.remove('on');
+FULL.addEventListener('click', e => { if (e.target === FULL || e.target.closest('.close')) closeFull(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeFull(); });
+document.querySelector('.main').addEventListener('click', e => {
+  if (e.target.closest('button, a, input, .x, .kwrow, .kwchips')) return;  // 버튼·입력은 원래 기능 그대로
+  const src = e.target.closest('.hits li') || e.target.closest('#p-os .card, #p-content .card');
+  if (!src) return;
+  const c = src.cloneNode(true);
+  c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.removeAttribute('id'); c.removeAttribute('draggable');
+  c.querySelectorAll('[style*="display"]').forEach(x => x.style.display = '');  // 글별 반응에서 숨긴 줄도 모두
+  c.querySelectorAll('button, input').forEach(x => x.remove());
+  const br = c.querySelector('.brief'); if (br) br.textContent = $('brief').title;  // 요약은 전체 문장으로
+  const fin = $('fullIn'); fin.innerHTML = ''; fin.appendChild(c); FULL.classList.add('on'); FULL.querySelector('.box').scrollTop = 0;
+});
 layout(); go();
 </script>
 </body>
