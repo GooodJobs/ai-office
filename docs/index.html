@@ -161,11 +161,19 @@ a.brand:hover{color:var(--accent)}
 .big.bad{color:var(--bad)}
 .reset{font:inherit;font-size:12px;color:var(--sub);background:none;border:0;cursor:pointer;margin-left:16px}
 /* 개요·콘텐츠: 화면 높이에 딱 맞춤(페이지 스크롤 없음). 아래 줄은 남은 높이를 채움 */
-#p-os.on,#p-content.on{height:calc(100vh - 32px)}
+#p-os.on,#p-content.on,#p-posts.on,#p-shorts.on{height:calc(100vh - 32px)}
 #p-os .slots{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr)}
 .slot>.card{overflow:hidden}
 .cgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
-.cgrid .c-pairs,.cgrid .c-bars,.cgrid .c-kw{grid-column:span 2}
+.cgrid .c-pairs,.cgrid .c-bars,.cgrid .c-kw,.cgrid .w2{grid-column:span 2}
+#p-posts .cgrid,#p-shorts .cgrid{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.fl{flex:1;min-height:0;overflow:hidden}
+.rank{list-style:none;display:flex;flex-direction:column;gap:8px}
+.rank li{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,30%) 56px;gap:12px;align-items:center;font-size:14px;color:var(--ink)}
+.rank li p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank li i{display:block;height:8px;border-radius:4px;background:var(--accent);min-width:2px}
+.rank li b{text-align:right;font-weight:600}
+.rank.sh li i{background:var(--acc2)}
 .card.fit{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .card.fit .bars{flex:1;height:auto;min-height:0}
 .cgrid .pairs{gap:8px;overflow:hidden;flex:1;min-height:0}
@@ -205,7 +213,7 @@ a.brand:hover{color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);font-size:14px;padding:12px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 /* 누르면 전체 내용: 카드·기록 한 줄을 누르면 잘린 글자 없이 크게 보여 줌 (화면 구조는 그대로) */
-#p-os .card,#p-content .card,.hits li{cursor:pointer}
+#p-os .card,#p-content .card,#p-posts .card,#p-shorts .card,.hits li{cursor:pointer}
 .full{position:fixed;inset:0;background:rgba(17,17,17,.4);display:none;align-items:center;justify-content:center;padding:24px;z-index:90}
 .full.on{display:flex}
 .full .box{position:relative;background:var(--card);border-radius:12px;width:100%;max-width:760px;max-height:85vh;overflow-y:auto}
@@ -238,10 +246,11 @@ a.brand:hover{color:var(--accent)}
 .apbar{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 @media (max-width:860px){
   .slots{grid-template-columns:minmax(0,1fr)}
-  #p-os.on,#p-content.on{height:auto}
+  #p-os.on,#p-content.on,#p-posts.on,#p-shorts.on{height:auto}
   #p-os .slots{grid-template-rows:none}
   .cgrid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
-  .cgrid .c-pairs,.cgrid .c-bars,.cgrid .c-kw{grid-column:auto}
+  .cgrid .c-pairs,.cgrid .c-bars,.cgrid .c-kw,.cgrid .w2{grid-column:auto}
+  .fl{max-height:none}
   .card.fit .bars{height:160px;flex:none}
   #p-brain.on{height:calc(100vh - 96px)}
   .app{grid-template-columns:minmax(0,1fr)}
@@ -303,6 +312,8 @@ body{-webkit-font-smoothing:antialiased}
     <nav class="nav" id="nav">
       <a href="#os" data-p="os">개요 <b id="nMiss"></b></a>
       <a href="#content" data-p="content">콘텐츠</a>
+      <a href="#posts" data-p="posts">글</a>
+      <a href="#shorts" data-p="shorts">쇼츠</a>
       <a href="#brain" data-p="brain">기록 <b id="nBrain"></b></a>
     </nav>
     <div class="srcs"><div class="cap">데이터 연결</div><ul class="src" id="src"></ul></div>
@@ -319,6 +330,7 @@ body{-webkit-font-smoothing:antialiased}
         <section class="card mini" data-id="board" draggable="true"><h2>할 일 보드</h2><ul class="rows" id="board"></ul><ul class="list mt" id="todayList"></ul></section>
         <section class="card mini" data-id="pipe" draggable="true"><h2>파이프라인 <span class="n" id="pipeN"></span></h2><ul class="rows" id="pipe"></ul><div class="pipe2" id="pipeS"></div><div class="sub" id="pipeNote"></div></section>
         <section class="card mini" data-id="revert" draggable="true"><h2>되돌림 비율 <span class="r">최근 30일</span></h2><div class="big" id="revV"></div><div class="sub" id="revS"></div></section>
+        <section class="card mini" data-id="posts" draggable="true"><h2>블로그 글 <span class="r" id="poAt"></span></h2><div class="shk" id="poK"></div><div class="sub" id="poNext"></div><div class="xonly" id="poMore"></div></section>
         <section class="card mini" data-id="shorts" draggable="true"><h2>유튜브 쇼츠 <span class="r" id="shAt"></span></h2><div class="shk" id="shK"></div><div class="sub" id="shNext"></div><div class="xonly" id="shMore"></div></section>
         <section class="card mini" data-id="miss" draggable="true"><h2>놓친 것 <span class="n" id="missN"></span></h2><ul class="list" id="miss"></ul></section>
       </div>
@@ -337,6 +349,29 @@ body{-webkit-font-smoothing:antialiased}
       </div>
     </section>
     <!-- 3. 세컨드 브레인: 결정 문서·작업 일지 검색 -->
+    <!-- 글: 이전 대시보드 '조회수·캘린더·검색엔진' 정보를 카드로 -->
+    <section class="page" id="p-posts">
+      <div class="head"><div class="eye">글</div><h1>블로그 글</h1><span id="poRange"></span></div>
+      <div class="cgrid">
+        <section class="card fit"><h2>한눈에</h2><div class="shk" id="poK2"></div><div class="sub" id="poNext2"></div></section>
+        <section class="card fit w2"><h2>발행 예정 <span class="n" id="poFutN"></span></h2><ul class="list fl" id="poFut"></ul></section>
+        <section class="card fit"><h2>카테고리</h2><table class="tbl" id="poCat"></table></section>
+        <section class="card fit w2"><h2>글 조회수 순위 <span class="r" id="poRankR"></span></h2><ul class="rank fl" id="poRank"></ul></section>
+        <section class="card fit"><h2>검색 유입 <span class="r">방문 · 주간</span></h2><table class="tbl" id="poEng"></table><div class="sub" id="poEngN"></div></section>
+        <section class="card fit"><h2>색인 요청 일정 <span class="n" id="poIqN"></span></h2><ul class="list fl" id="poIq"></ul></section>
+      </div>
+    </section>
+    <!-- 쇼츠: 이전 대시보드 '쇼츠' 화면을 카드로 -->
+    <section class="page" id="p-shorts">
+      <div class="head"><div class="eye">쇼츠</div><h1>유튜브 쇼츠</h1><span id="shRange"></span></div>
+      <div class="cgrid">
+        <section class="card fit"><h2>한눈에</h2><div class="shk" id="shK2"></div><div class="sub" id="shNext2"></div></section>
+        <section class="card fit w2"><h2>공개 예정 <span class="n" id="shWaitN"></span></h2><ul class="list fl" id="shWait"></ul></section>
+        <section class="card fit"><h2>필요한 것 <span class="n" id="shNeedN"></span></h2><ul class="list fl" id="shNeed"></ul></section>
+        <section class="card fit w2"><h2>쇼츠 조회수 순위 <span class="r">공개된 영상</span></h2><ul class="rank fl" id="shRank"></ul></section>
+        <section class="card fit w2"><h2>날짜별 쇼츠 조회수 <span class="r">하루 늘어난 조회</span></h2><div class="bars" id="shBars"></div><div class="sub" id="shBarN"></div></section>
+      </div>
+    </section>
     <section class="page" id="p-brain">
       <div class="head"><div class="eye">세컨드 브레인</div><h1>기록 찾기</h1><span id="bCount"></span></div>
       <section class="card">
@@ -566,12 +601,18 @@ addEventListener('resize', () => { if ($('p-brain').classList.contains('on')) pa
 
 // ---------- 화면 전환 ----------
 function go() {
-  const p = (location.hash || '#os').slice(1), id = ['os', 'content', 'brain'].includes(p) ? p : 'os';
+  const p = (location.hash || '#os').slice(1), id = ['os', 'content', 'posts', 'shorts', 'brain'].includes(p) ? p : 'os';
   document.querySelectorAll('.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + id));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.p === id));
   if (id === 'brain') runFind();
   if (id === 'content') fitPairs();
+  fitLists();
 }
+function fitLists() {  // 글·쇼츠 페이지 목록: 카드에 다 들어가는 줄만(전체는 카드를 누르면)
+  document.querySelectorAll('.page.on ul.fl').forEach(ul => { const lis = [...ul.children]; lis.forEach(li => li.style.display = '');
+    const bottom = ul.getBoundingClientRect().bottom; lis.forEach(li => { if (li.getBoundingClientRect().bottom > bottom + 1) li.style.display = 'none'; }); });
+}
+addEventListener('resize', fitLists);
 function fitPairs() {  // 카드 높이에 다 들어가는 줄만 보이기(반쯤 잘린 줄 없음)
   const ul = $('pairs'), lis = [...ul.children]; lis.forEach(li => li.style.display = '');
   const bottom = ul.getBoundingClientRect().bottom;
@@ -581,7 +622,7 @@ addEventListener('resize', () => { if ($('p-content').classList.contains('on')) 
 addEventListener('hashchange', go);
 
 // ---------- 개요 카드 자리: 8칸(위 4 + 예비 4), 제목을 끌어다 다른 칸에 놓으면 서로 바뀜 ----------
-const SLOT_KEY = 'kk-v2-slots', OFF_KEY = 'kk-v2-off', DEF = ['comp', 'board', 'pipe', 'miss', 'revert', 'shorts', '', ''];
+const SLOT_KEY = 'kk-v2-slots', OFF_KEY = 'kk-v2-off', DEF = ['comp', 'board', 'pipe', 'miss', 'revert', 'posts', 'shorts', ''];
 const CARDS = {}; document.querySelectorAll('#cardPool .mini').forEach(c => CARDS[c.dataset.id] = c);
 let order; try { order = JSON.parse(localStorage.getItem(SLOT_KEY)); } catch (e) {}
 if (!Array.isArray(order) || order.length !== 8 || order.some(k => k && !CARDS[k])) order = DEF.slice();
@@ -620,7 +661,7 @@ FULL.addEventListener('click', e => { if (e.target === FULL || e.target.closest(
 addEventListener('keydown', e => { if (e.key === 'Escape') closeFull(); });
 document.querySelector('.main').addEventListener('click', e => {
   if (e.target.closest('button, a, input, .x, .kwrow, .kwchips')) return;  // 버튼·입력은 원래 기능 그대로
-  const src = e.target.closest('.hits li') || e.target.closest('#p-os .card, #p-content .card');
+  const src = e.target.closest('.hits li') || e.target.closest('#p-os .card, #p-content .card, #p-posts .card, #p-shorts .card');
   if (!src) return;
   const c = src.cloneNode(true);
   c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.removeAttribute('id'); c.removeAttribute('draggable');
@@ -660,6 +701,57 @@ function openApprove() {
 }
 $('kwap').onclick = openApprove;
 if (lastR && lastR.status === '승인대기') $('kwap').textContent = `키워드 승인 (${(lastR.keywords || []).length}개 대기)`;
+// ---------- 블로그 글: 개요 카드 + 글 페이지 ----------
+(() => {
+  const all = POSTS.length ? POSTS : SCH;
+  const fut = all.filter(p => p.date.slice(0, 16) > nowS).sort((a, b) => a.date.localeCompare(b.date));
+  const CAT = ((D.categories || {}).items || []), cn = s => (CAT.find(c => c.slug === s) || {}).name || '';
+  const wk = all.filter(p => day(p.date) >= monS && day(p.date) <= sunS).length;
+  const VP = (VW.posts || []).slice().sort((a, b) => (b.views || 0) - (a.views || 0));
+  const kHtml = `<div>발행<b>${pubN}편</b></div><div>예약<b>${fut.length}편</b></div><div>구글 색인<b>${gi}/${G.total ?? pubN}</b></div><div>${VW.days || 28}일 조회<b>${(VW.posts_total || 0).toLocaleString()}회</b></div>`;
+  const nextT = (fut[0] ? `다음 발행 <b>${esc(md(fut[0].date))}</b> · ${esc(fut[0].title)}` : '예약된 글이 없어요') + ` · 이번 주 ${wk}편`;
+  $('poAt').textContent = (D.categories || {}).at ? md(D.categories.at) + ' 갱신' : '';
+  $('poK').innerHTML = $('poK2').innerHTML = kHtml; $('poNext').innerHTML = $('poNext2').innerHTML = nextT;
+  const li = (t, s, r) => `<li><div>${esc(t)}${s ? `<em>${esc(s)}</em>` : ''}</div><span>${esc(r)}</span></li>`;
+  $('poMore').innerHTML = `<h3>발행 예정 (${fut.length}편)</h3><ul>${fut.slice(0, 8).map(p => `<li><span>${esc(md(p.date))}</span>${esc(p.title)}</li>`).join('') || '<li>없음</li>'}</ul>`
+    + `<h3>조회수 많은 글</h3><ul>${VP.slice(0, 5).map(p => `<li><span>${p.views}회</span>${esc(p.title)}</li>`).join('') || '<li>없음</li>'}</ul>`
+    + `<h3>카테고리</h3><ul>${CAT.map(c => `<li><span>${c.count}편</span>${esc(c.name)}${c.future ? ` (예약 ${c.future})` : ''}</li>`).join('')}</ul>`;
+  $('poRange').textContent = `발행 ${pubN}편 · 예약 ${fut.length}편`;
+  $('poFutN').textContent = fut.length + '편';
+  $('poFut').innerHTML = fut.map(p => li(p.title, cn(p.cat), md(p.date))).join('') || '<li class="empty">예약된 글이 없어요</li>';
+  $('poCat').innerHTML = '<tr><th>카테고리</th><th>글</th><th>예약</th></tr>' + CAT.map(c => `<tr><td>${esc(c.name)}</td><td>${c.count}</td><td>${c.future || 0}</td></tr>`).join('');
+  const mx = Math.max(1, ...VP.map(p => p.views || 0));
+  $('poRankR').textContent = `최근 ${VW.days || 28}일 · 합계 ${(VW.posts_total || 0).toLocaleString()}회`;
+  $('poRank').innerHTML = VP.map(p => `<li title="${esc(p.title)}"><p>${esc(p.title)}</p><i style="width:${(p.views || 0) / mx * 100}%"></i><b>${p.views || 0}</b></li>`).join('') || '<li class="empty">조회수 자료가 없어요</li>';
+  const W = ((D.traffic || {}).weeks || []), w1 = W[W.length - 1] || {}, w4 = W.slice(-4);
+  const ENG = [['네이버', 'naver'], ['구글', 'google'], ['빙', 'bing'], ['다음', 'daum']];
+  $('poEng').innerHTML = '<tr><th>검색엔진</th><th>최근 주</th><th>4주</th></tr>' + ENG.map(([n, k]) => `<tr><td>${n}</td><td>${w1[k] || 0}</td><td>${w4.reduce((s, w) => s + (w[k] || 0), 0)}</td></tr>`).join('');
+  $('poEngN').textContent = w1.start ? `최근 주: ${md(w1.start)}부터 ${w1.days}일 · GA4 방문` : '';
+  $('poIqN').textContent = IQ.length + '건';
+  $('poIq').innerHTML = IQ.map(x => li(x.url.replace(/^https?:\/\/[^/]+\/|\/$/g, ''), day(x.date) <= today ? '요청할 때가 됐어요' : '', md(x.date))).join('') || '<li class="empty">예정된 색인 요청이 없어요</li>';
+})();
+
+// ---------- 쇼츠 페이지 ----------
+(() => {
+  const SHd = D.shorts || {}, SVd = SHd.videos || [], STd = (SHd.todo || []).filter(t => !t.skip), SNd = SHd.needs || [];
+  const n = s => SVd.filter(v => v.state === s).length, wait = SVd.filter(v => v.state === '예약').sort((a, b) => String(a.public_at).localeCompare(String(b.public_at)));
+  $('shK2').innerHTML = `<div>공개<b>${n('공개')}편</b></div><div>예약<b>${wait.length}편</b></div><div>업로드 대기<b>${n('업로드대기')}편</b></div><div>누적 조회<b>${(VW.shorts_total || 0).toLocaleString()}회</b></div>`;
+  $('shNext2').innerHTML = wait[0] ? `다음 공개 <b>${esc(md(wait[0].public_at))}</b> · ${esc(wait[0].title)}` : '예약된 쇼츠가 없어요';
+  $('shRange').textContent = `전체 ${SVd.length}편 · ${SHd.at ? md(SHd.at) + ' 갱신' : ''}`;
+  const li = (t, s, r) => `<li><div>${esc(t)}${s ? `<em>${esc(s)}</em>` : ''}</div><span>${esc(r)}</span></li>`;
+  $('shWaitN').textContent = wait.length + '편';
+  $('shWait').innerHTML = wait.map(v => li(v.title, v.seconds ? `${Math.round(v.seconds)}초` : '', md(v.public_at))).join('') || '<li class="empty">예약된 쇼츠가 없어요</li>';
+  $('shNeedN').textContent = SNd.length + '개';
+  $('shNeed').innerHTML = SNd.map(x => li(x, '', '')).concat(STd.map(t => li(t.title, `방문 ${t.visits}회 · 쇼츠 만들 글`, ''))).join('') || '<li class="empty">지금 필요한 것이 없어요</li>';
+  const top = SVd.filter(v => v.views != null).sort((a, b) => b.views - a.views), mx = Math.max(1, ...top.map(v => v.views));
+  $('shRank').classList.add('sh');
+  $('shRank').innerHTML = top.map(v => `<li title="${esc(v.title)}"><p>${esc(v.title)}</p><i style="width:${v.views / mx * 100}%"></i><b>${v.views}</b></li>`).join('') || '<li class="empty">공개된 쇼츠가 없어요</li>';
+  const S = Object.entries(VW.shorts_snap || {}).sort((a, b) => a[0].localeCompare(b[0]));
+  const dl = S.slice(1).map(([d, t], i) => ({d, v: Math.max(0, t - S[i][1])})).slice(-10), m2 = Math.max(1, ...dl.map(x => x.v));
+  $('shBars').innerHTML = dl.map((x, i) => `<div class="b${i === dl.length - 1 ? ' on' : ''}"><b>${x.v || ''}</b><i style="height:${x.v / m2 * 100}%;background:${i === dl.length - 1 ? 'var(--acc2)' : ''}"></i><span>${md(x.d)}</span></div>`).join('') || '<div class="sub">기록이 2일 이상 쌓이면 보여요</div>';
+  $('shBarN').textContent = S.length ? `누적 ${(VW.shorts_total || 0).toLocaleString()}회 · 기록 ${md(S[0][0])}부터 · 하루 한 번 집계(빠진 날은 다음 날에 합쳐짐)` : '';
+})();
+
 // ---------- 유튜브 쇼츠 카드 (status.json shorts + views.shorts_total) ----------
 (() => {
   const SH = D.shorts || {}, SV = SH.videos || [], ST = (SH.todo || []).filter(t => !t.skip), SN = SH.needs || [];
