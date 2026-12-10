@@ -703,7 +703,7 @@ $('kwap').onclick = openApprove;
 if (lastR && lastR.status === '승인대기') $('kwap').textContent = `키워드 승인 (${(lastR.keywords || []).length}개 대기)`;
 // ---------- 블로그 글: 개요 카드 + 글 페이지 ----------
 (() => {
-  const all = POSTS.length ? POSTS : SCH;
+  const ids = new Set(POSTS.map(p => p.id)), all = POSTS.concat(SCH.filter(p => !ids.has(p.id)));  // 발행 목록 + 예약 목록
   const fut = all.filter(p => p.date.slice(0, 16) > nowS).sort((a, b) => a.date.localeCompare(b.date));
   const CAT = ((D.categories || {}).items || []), cn = s => (CAT.find(c => c.slug === s) || {}).name || '';
   const wk = all.filter(p => day(p.date) >= monS && day(p.date) <= sunS).length;
