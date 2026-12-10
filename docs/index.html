@@ -389,6 +389,7 @@ const D = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const md = s => s ? +s.slice(5, 7) + '/' + +s.slice(8, 10) : '';
+const mdt = s => s ? md(s) + (String(s).length > 10 ? ' ' + String(s).slice(11, 16) : '') + (day(s) === today ? ' (오늘)' : '') : '';  // 날짜+시간(글·쇼츠 공개 시각)
 const now = new Date(), loc = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString();
 const today = loc(now).slice(0, 10), nowS = loc(now).slice(0, 16).replace('T', ' ');
 const W = ['일', '월', '화', '수', '목', '금', '토'];
@@ -709,16 +710,16 @@ if (lastR && lastR.status === '승인대기') $('kwap').textContent = `키워드
   const wk = all.filter(p => day(p.date) >= monS && day(p.date) <= sunS).length;
   const VP = (VW.posts || []).slice().sort((a, b) => (b.views || 0) - (a.views || 0));
   const kHtml = `<div>발행<b>${pubN}편</b></div><div>예약<b>${fut.length}편</b></div><div>구글 색인<b>${gi}/${G.total ?? pubN}</b></div><div>${VW.days || 28}일 조회<b>${(VW.posts_total || 0).toLocaleString()}회</b></div>`;
-  const nextT = (fut[0] ? `다음 발행 <b>${esc(md(fut[0].date))}</b> · ${esc(fut[0].title)}` : '예약된 글이 없어요') + ` · 이번 주 ${wk}편`;
+  const nextT = (fut[0] ? `다음 발행 <b>${esc(mdt(fut[0].date))}</b> · ${esc(fut[0].title)}` : '예약된 글이 없어요') + ` · 이번 주 ${wk}편`;
   $('poAt').textContent = (D.categories || {}).at ? md(D.categories.at) + ' 갱신' : '';
   $('poK').innerHTML = $('poK2').innerHTML = kHtml; $('poNext').innerHTML = $('poNext2').innerHTML = nextT;
   const li = (t, s, r) => `<li><div>${esc(t)}${s ? `<em>${esc(s)}</em>` : ''}</div><span>${esc(r)}</span></li>`;
-  $('poMore').innerHTML = `<h3>발행 예정 (${fut.length}편)</h3><ul>${fut.slice(0, 8).map(p => `<li><span>${esc(md(p.date))}</span>${esc(p.title)}</li>`).join('') || '<li>없음</li>'}</ul>`
+  $('poMore').innerHTML = `<h3>발행 예정 (${fut.length}편)</h3><ul>${fut.slice(0, 8).map(p => `<li><span>${esc(mdt(p.date))}</span>${esc(p.title)}</li>`).join('') || '<li>없음</li>'}</ul>`
     + `<h3>조회수 많은 글</h3><ul>${VP.slice(0, 5).map(p => `<li><span>${p.views}회</span>${esc(p.title)}</li>`).join('') || '<li>없음</li>'}</ul>`
     + `<h3>카테고리</h3><ul>${CAT.map(c => `<li><span>${c.count}편</span>${esc(c.name)}${c.future ? ` (예약 ${c.future})` : ''}</li>`).join('')}</ul>`;
   $('poRange').textContent = `발행 ${pubN}편 · 예약 ${fut.length}편`;
   $('poFutN').textContent = fut.length + '편';
-  $('poFut').innerHTML = fut.map(p => li(p.title, cn(p.cat), md(p.date))).join('') || '<li class="empty">예약된 글이 없어요</li>';
+  $('poFut').innerHTML = fut.map(p => li(p.title, cn(p.cat), mdt(p.date))).join('') || '<li class="empty">예약된 글이 없어요</li>';
   $('poCat').innerHTML = '<tr><th>카테고리</th><th>글</th><th>예약</th></tr>' + CAT.map(c => `<tr><td>${esc(c.name)}</td><td>${c.count}</td><td>${c.future || 0}</td></tr>`).join('');
   const mx = Math.max(1, ...VP.map(p => p.views || 0));
   $('poRankR').textContent = `최근 ${VW.days || 28}일 · 합계 ${(VW.posts_total || 0).toLocaleString()}회`;
@@ -736,11 +737,11 @@ if (lastR && lastR.status === '승인대기') $('kwap').textContent = `키워드
   const SHd = D.shorts || {}, SVd = SHd.videos || [], STd = (SHd.todo || []).filter(t => !t.skip), SNd = SHd.needs || [];
   const n = s => SVd.filter(v => v.state === s).length, wait = SVd.filter(v => v.state === '예약').sort((a, b) => String(a.public_at).localeCompare(String(b.public_at)));
   $('shK2').innerHTML = `<div>공개<b>${n('공개')}편</b></div><div>예약<b>${wait.length}편</b></div><div>업로드 대기<b>${n('업로드대기')}편</b></div><div>누적 조회<b>${(VW.shorts_total || 0).toLocaleString()}회</b></div>`;
-  $('shNext2').innerHTML = wait[0] ? `다음 공개 <b>${esc(md(wait[0].public_at))}</b> · ${esc(wait[0].title)}` : '예약된 쇼츠가 없어요';
+  $('shNext2').innerHTML = wait[0] ? `다음 공개 <b>${esc(mdt(wait[0].public_at))}</b> · ${esc(wait[0].title)}` : '예약된 쇼츠가 없어요';
   $('shRange').textContent = `전체 ${SVd.length}편 · ${SHd.at ? md(SHd.at) + ' 갱신' : ''}`;
   const li = (t, s, r) => `<li><div>${esc(t)}${s ? `<em>${esc(s)}</em>` : ''}</div><span>${esc(r)}</span></li>`;
   $('shWaitN').textContent = wait.length + '편';
-  $('shWait').innerHTML = wait.map(v => li(v.title, v.seconds ? `${Math.round(v.seconds)}초` : '', md(v.public_at))).join('') || '<li class="empty">예약된 쇼츠가 없어요</li>';
+  $('shWait').innerHTML = wait.map(v => li(v.title, v.seconds ? `${Math.round(v.seconds)}초` : '', mdt(v.public_at))).join('') || '<li class="empty">예약된 쇼츠가 없어요</li>';
   $('shNeedN').textContent = SNd.length + '개';
   $('shNeed').innerHTML = SNd.map(x => li(x, '', '')).concat(STd.map(t => li(t.title, `방문 ${t.visits}회 · 쇼츠 만들 글`, ''))).join('') || '<li class="empty">지금 필요한 것이 없어요</li>';
   const top = SVd.filter(v => v.views != null).sort((a, b) => b.views - a.views), mx = Math.max(1, ...top.map(v => v.views));
@@ -759,9 +760,9 @@ if (lastR && lastR.status === '승인대기') $('kwap').textContent = `키워드
   const tv = (D.views || {}).shorts_total || 0;
   $('shAt').textContent = SH.at ? md(SH.at) + ' 갱신' : '';
   $('shK').innerHTML = `<div>공개<b>${n('공개')}편</b></div><div>예약<b>${wait.length}편</b></div><div>업로드 대기<b>${n('업로드대기')}편</b></div><div>누적 조회<b>${tv.toLocaleString()}회</b></div>`;
-  $('shNext').innerHTML = (wait[0] ? `다음 공개 <b>${esc(md(wait[0].public_at))}</b> · ${esc(wait[0].title)}` : '예약된 쇼츠가 없어요') + ` · 만들 글 ${ST.length}편 · 필요한 것 ${SN.length}개`;
+  $('shNext').innerHTML = (wait[0] ? `다음 공개 <b>${esc(mdt(wait[0].public_at))}</b> · ${esc(wait[0].title)}` : '예약된 쇼츠가 없어요') + ` · 만들 글 ${ST.length}편 · 필요한 것 ${SN.length}개`;
   const top = SV.filter(v => v.views != null).sort((a, b) => b.views - a.views).slice(0, 5);
-  $('shMore').innerHTML = `<h3>공개 예정 (${wait.length}편)</h3><ul>${wait.slice(0, 8).map(v => `<li><span>${esc(md(v.public_at))}</span>${esc(v.title)}</li>`).join('') || '<li>없음</li>'}</ul>`
+  $('shMore').innerHTML = `<h3>공개 예정 (${wait.length}편)</h3><ul>${wait.slice(0, 8).map(v => `<li><span>${esc(mdt(v.public_at))}</span>${esc(v.title)}</li>`).join('') || '<li>없음</li>'}</ul>`
     + `<h3>조회수 많은 쇼츠</h3><ul>${top.map(v => `<li><span>${v.views.toLocaleString()}회</span>${esc(v.title)}</li>`).join('') || '<li>없음</li>'}</ul>`
     + `<h3>쇼츠에 필요한 것 (${SN.length}개)</h3><ul>${SN.map(x => `<li>${esc(x)}</li>`).join('') || '<li>없음</li>'}</ul>`
     + `<h3>쇼츠 만들 글 (${ST.length}편)</h3><ul>${ST.map(t => `<li><span>방문 ${t.visits}회</span>${esc(t.title)}</li>`).join('') || '<li>없음</li>'}</ul>`
