@@ -40,6 +40,8 @@ a.brand:hover{color:var(--accent)}
 .head .eye{order:3;margin-left:auto;font-size:12px;font-weight:600;color:var(--off)}
 .head h1{font-size:28px;font-weight:700;color:var(--ink)}
 .head span{font-size:14px;color:var(--sub)}
+.head .rf{order:5;font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 12px;cursor:pointer}
+.head .rf:disabled{color:var(--sub);cursor:default}
 .head .date{order:4;font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap}  /* 날짜: 왼쪽 위 k-keyword 와 같은 크기, 오른쪽 위 */
 .card{background:var(--card);border-radius:12px;padding:16px 24px}
 .card h2{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -208,6 +210,16 @@ a.brand:hover{color:var(--accent)}
 .full .box h2,.full .box>li{padding-right:40px}
 .full .close{position:absolute;top:8px;right:8px;font:inherit;font-size:20px;line-height:1;color:var(--sub);background:none;border:0;cursor:pointer;padding:8px;border-radius:8px;z-index:1}
 .full .close:hover{background:var(--bg)}
+/* 키워드 승인 창 */
+.btn.ghost{background:var(--card);color:var(--accent);border:1px solid var(--accent)}
+.full .box .aplist li{padding:8px 0;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.full .box .aplist li:first-child{border-top:0}
+.aplist label{display:flex;gap:12px;align-items:center;flex:1;cursor:pointer;font-size:14px;color:var(--ink)}
+.aplist input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.aplist .no{color:var(--sub);font-size:12px;min-width:20px}
+.aplist .rec{color:var(--accent);font-size:12px;font-weight:600}
+.aplist .vol{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap}
+.apbar{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 @media (max-width:860px){
   .slots{grid-template-columns:minmax(0,1fr)}
   #p-os.on,#p-content.on{height:auto}
@@ -260,7 +272,7 @@ a.brand:hover{color:var(--accent)}
         <section class="card fit c-pairs"><h2>글별 반응 <span class="legend"><span><i style="background:var(--accent)"></i>글 조회</span><span><i style="background:var(--acc2)"></i>쇼츠 조회</span></span></h2><ul class="pairs" id="pairs"></ul></section>
         <section class="card fit c-bars"><h2>최근 10일 글 조회수</h2><div class="bars" id="bars"></div><div class="sub" id="barnote"></div></section>
         <section class="card fit c-kw"><h2>키워드 발굴 <span class="r">누르면 요청 문구 복사 → 채팅에 붙여 넣기</span></h2>
-        <div class="kwrow"><input id="kwq" type="text" placeholder="주제 입력 (예: 아이폰 배터리, 갤럭시 S27)" autocomplete="off"><button class="btn" id="kwgo">키워드 뽑기 요청 복사</button></div>
+        <div class="kwrow"><input id="kwq" type="text" placeholder="주제 입력 (예: 아이폰 배터리, 갤럭시 S27)" autocomplete="off"><button class="btn" id="kwgo">키워드 뽑기 요청 복사</button><button class="btn ghost" id="kwap">키워드 승인</button></div>
         <div class="kwchips" id="kwchips"></div><div class="sub" id="kwnote"></div></section>
         <section class="card fit"><h2>주제별 반응</h2><table class="tbl" id="topics"></table></section>
         <div class="slot empty">빈 자리</div>
@@ -376,7 +388,9 @@ stale.forEach(([n, at]) => MISS.push({t: `${n} 갱신 멈춤`, s: at ? `마지�
   else if (/인증|고급 기능/.test(n)) MISS.push({t: n, s: '유튜브 인증 화면이 새 창으로 열려요', b: '인증하기', run: () => window.open('https://www.youtube.com/verify', '_blank', 'noopener')});
   else MISS.push({t: n, s: '결정하면 채팅으로 알려 주세요', b: '요청 복사', run: () => copyText(`쇼츠 결정: ${n} → `)});
 });
-async function refreshNow(btn) {
+const isPC = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);  // 내 PC 서버(office_server)에서 열었을 때만 실행·저장 가능
+async function refreshNow(btn, label = '지금 갱신') {
+  if (!isPC) return location.reload();  // 휴대폰 주소: PC가 올린 최신 화면 다시 받기
   btn.disabled = true; btn.textContent = '갱신 중…';
   try {
     const r = await api('/api/run-refresh');
@@ -387,7 +401,7 @@ async function refreshNow(btn) {
       if (st.state === '완료') { toast('갱신했어요. 화면을 새로 고칠게요'); setTimeout(() => location.reload(), 1200); }
       else { btn.disabled = false; btn.textContent = '다시 시도'; toast('갱신 실패: ' + (st.tail || []).slice(-1)[0]); } };
     job ? tick() : (btn.textContent = '이미 실행 중');
-  } catch (e) { btn.disabled = false; btn.textContent = '지금 갱신'; copyText('대시보드 데이터 지금 갱신해줘', '서버에 연결되지 않아 요청 문구를 복사했어요'); }
+  } catch (e) { btn.disabled = false; btn.textContent = label; copyText('대시보드 데이터 지금 갱신해줘', '서버에 연결되지 않아 요청 문구를 복사했어요'); }
 }
 $('missN').textContent = MISS.length ? MISS.length + '개' : '';
 $('missN').className = 'n' + (MISS.length ? ' bad' : '');
@@ -552,6 +566,37 @@ document.querySelector('.main').addEventListener('click', e => {
   const br = c.querySelector('.brief'); if (br) br.textContent = $('brief').title;  // 요약은 전체 문장으로
   const fin = $('fullIn'); fin.innerHTML = ''; fin.appendChild(c); FULL.classList.add('on'); FULL.querySelector('.box').scrollTop = 0;
 });
+// ---------- 오른쪽 위 새로고침: 데이터(조회수·카테고리) 새로 받아 화면 다시 그리기 ----------
+document.querySelectorAll('.main .head').forEach(h => { const b = document.createElement('button'); b.className = 'rf'; b.textContent = '새로고침';
+  b.title = isPC ? '조회수·카테고리를 새로 받아 화면을 다시 그려요' : '최신 화면을 다시 받아요'; b.onclick = () => refreshNow(b, '새로고침'); h.appendChild(b); });
+
+// ---------- 키워드 승인: 최근 발굴 결과에서 체크 → 저장(팀장 작업 일지에 자동 기록 → 팀장이 읽고 진행) ----------
+function openApprove() {
+  const r = lastR; if (!r) return toast('아직 발굴 결과가 없어요');
+  const ks = r.keywords || [];
+  const vol = k => k.verify && k.verify.total != null ? (k.verify.total <= 10 ? '월 10 미만' : `월 ${Number(k.verify.total).toLocaleString()}`) : '';
+  $('fullIn').innerHTML = `<section class="card"><h2>키워드 승인 <span class="n">${esc(r.status)}</span><span class="r">${esc(md(r.time))} · ${esc(r.seed.slice(0, 40))}</span></h2>
+    <ul class="aplist">${ks.map((k, j) => `<li><label><input type="checkbox" data-j="${j}" ${k.approved ? 'checked' : ''}><span class="no">${j + 1}</span>${esc(k.keyword)}${k.recommend ? ' <span class="rec">★ 추천</span>' : ''}</label><span class="vol">${vol(k)}</span></li>`).join('')}</ul>
+    <div class="apbar"><button class="btn ghost" id="apAll">전체 선택/해제</button><button class="btn" id="apSave">승인 저장</button></div></section>`;
+  FULL.classList.add('on');
+  const boxes = () => [...$('fullIn').querySelectorAll('input[type=checkbox]')];
+  $('apAll').onclick = () => { const b = boxes(), all = b.every(x => x.checked); b.forEach(x => x.checked = !all); };
+  $('apSave').onclick = async e => {
+    const pick = boxes().filter(x => x.checked).map(x => +x.dataset.j);
+    if (!pick.length && !confirm('체크한 키워드가 없어요. 모두 안 쓰는 것으로 저장할까요?')) return;
+    if (!isPC) return copyText(pick.length ? `${pick.map(j => j + 1).join(',')}번 승인` : '승인 없음', '승인 문구를 복사했어요 · 채팅에 붙여 넣어 주세요');
+    e.target.disabled = true; e.target.textContent = '저장 중…';
+    try {
+      const res = await api('/api/approve', {id: r.id, approved: pick.map(j => ks[j].keyword)});
+      if (!res.ok) throw new Error(res.error);
+      e.target.textContent = `저장됨 (${res.approved}개)`;
+      copyText('대시보드에서 키워드 승인했어. 읽고 진행해줘', '저장했어요 · 채팅에 붙여 넣으면 바로 진행해요');
+      setTimeout(() => location.reload(), 2500);
+    } catch (err) { e.target.disabled = false; e.target.textContent = '승인 저장'; toast('저장하지 못했어요: ' + err.message); }
+  };
+}
+$('kwap').onclick = openApprove;
+if (lastR && lastR.status === '승인대기') $('kwap').textContent = `키워드 승인 (${(lastR.keywords || []).length}개 대기)`;
 layout(); go();
 </script>
 </body>
