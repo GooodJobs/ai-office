@@ -52,6 +52,9 @@ a.brand:hover{color:var(--accent)}
 .brief{font-size:16px;color:var(--ink);line-height:1.7}
 .brief b{color:var(--accent);font-weight:700}
 .brief .bad{color:var(--bad);font-weight:700}
+.sum{display:flex;align-items:center;gap:16px;padding:12px 24px}
+.sum h2{margin:0;flex:none}
+.sum .brief{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
 /* 완료율 도넛 */
 .comp{display:flex;align-items:center;gap:32px}
 .comp svg{flex:none}
@@ -134,6 +137,13 @@ a.brand:hover{color:var(--accent)}
 .mini h2{cursor:grab;user-select:none}
 .mini h2::before{content:"⠿";color:var(--off);font-weight:400}
 .mini.dragging{opacity:.4}
+.mini h2 .x{margin-left:auto;font:inherit;font-size:16px;line-height:1;color:var(--off);background:none;border:0;cursor:pointer;padding:0 4px;border-radius:4px}
+.mini h2 .r+.x{margin-left:0}
+.mini h2{flex-wrap:nowrap;white-space:nowrap}
+.mini h2 .r{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mini h2 .x:hover{color:var(--bad);background:var(--badbg)}
+.slot.empty{flex-direction:column;gap:8px}
+.slot .add{font:inherit;font-size:12px;color:var(--accent);background:var(--card);border:1px solid #D5D9E2;border-radius:8px;padding:4px 8px;cursor:pointer}
 .mini .comp{gap:16px}
 .mini .rows li{grid-template-columns:56px minmax(0,1fr) 32px;gap:8px}
 .mini .pipe2 span{margin:0 4px}
@@ -146,17 +156,16 @@ a.brand:hover{color:var(--accent)}
 #p-os .slots{flex:1;min-height:0;grid-template-rows:auto minmax(0,1fr)}
 .slot>.card{overflow:hidden}
 .cgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
-.cgrid .c-pairs,.cgrid .c-bars{grid-column:span 2}
+.cgrid .c-pairs,.cgrid .c-bars,.cgrid .c-kw{grid-column:span 2}
 .card.fit{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .card.fit .bars{flex:1;height:auto;min-height:0}
 .cgrid .pairs{gap:8px;overflow:hidden;flex:1;min-height:0}
 .cgrid .pairs li{grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px}
 .cgrid .tbl td{padding:6px 0}
-.cgrid .kwrow{flex-direction:column;gap:8px}
 .cgrid .kwrow input{min-width:0;font-size:14px;padding:8px 12px}
 .cgrid .btn{padding:8px 12px}
-.cgrid .kwchips{flex:1;min-height:0;overflow-y:auto;margin-top:8px;flex-direction:column;flex-wrap:nowrap;gap:4px}
-.cgrid .kwchips button{text-align:left;padding:4px 8px;font-size:12px}
+.cgrid .kwchips{flex:1;min-height:0;overflow-y:auto;margin-top:12px;align-content:flex-start;gap:8px}
+.cgrid .kwchips button{padding:4px 12px;font-size:14px}
 .cgrid #kwnote{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px}
 /* 놓친 것 실행 버튼 */
 .list li .act{flex:none;font:inherit;font-size:12px;font-weight:600;color:#fff;background:var(--bad);border:0;border-radius:8px;padding:4px 8px;cursor:pointer;white-space:nowrap;align-self:center}
@@ -191,7 +200,7 @@ a.brand:hover{color:var(--accent)}
   #p-os.on,#p-content.on{height:auto}
   #p-os .slots{grid-template-rows:none}
   .cgrid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
-  .cgrid .c-pairs,.cgrid .c-bars{grid-column:auto}
+  .cgrid .c-pairs,.cgrid .c-bars,.cgrid .c-kw{grid-column:auto}
   .card.fit .bars{height:160px;flex:none}
   #p-brain.on{height:calc(100vh - 96px)}
   .app{grid-template-columns:minmax(0,1fr)}
@@ -220,8 +229,8 @@ a.brand:hover{color:var(--accent)}
   <main class="main">
     <!-- 1. AI 운영체제: 카드 하나 = 질문 하나 -->
     <section class="page" id="p-os">
-      <div class="head"><div class="eye">전체 현황 <button class="reset" id="slotReset" title="카드 자리를 처음대로">기본 배치로</button></div><h1>오늘</h1><span id="today"></span></div>
-      <section class="card"><h2>오늘의 요약 <span class="r">규칙으로 자동 작성</span></h2><p class="brief" id="brief"></p></section>
+      <div class="head"><div class="eye">전체 현황 <button class="reset" id="slotReset" title="카드 자리를 처음대로">기본 배치로</button></div><h1 id="today"></h1></div>
+      <section class="card sum"><h2>오늘의 요약</h2><p class="brief" id="brief"></p></section>
       <div class="slots" id="slots"></div>
       <div hidden id="cardPool">
         <section class="card mini" data-id="comp" draggable="true"><h2>이번 주 완료율 <span class="r" id="wk"></span></h2><div class="comp" id="comp"></div><div class="sub">글 발행·쇼츠 공개·점검 일정 기준</div></section>
@@ -237,11 +246,11 @@ a.brand:hover{color:var(--accent)}
       <div class="cgrid">
         <section class="card fit c-pairs"><h2>글별 반응 <span class="legend"><span><i style="background:var(--accent)"></i>글 조회</span><span><i style="background:var(--acc2)"></i>쇼츠 조회</span></span></h2><ul class="pairs" id="pairs"></ul></section>
         <section class="card fit c-bars"><h2>최근 10일 글 조회수</h2><div class="bars" id="bars"></div><div class="sub" id="barnote"></div></section>
-        <section class="card fit"><h2>주제별 반응</h2><table class="tbl" id="topics"></table></section>
-        <section class="card fit"><h2>키워드 발굴 <span class="r">누르면 요청 문구 복사 → 채팅에 붙여 넣기</span></h2>
+        <section class="card fit c-kw"><h2>키워드 발굴 <span class="r">누르면 요청 문구 복사 → 채팅에 붙여 넣기</span></h2>
         <div class="kwrow"><input id="kwq" type="text" placeholder="주제 입력 (예: 아이폰 배터리, 갤럭시 S27)" autocomplete="off"><button class="btn" id="kwgo">키워드 뽑기 요청 복사</button></div>
         <div class="kwchips" id="kwchips"></div><div class="sub" id="kwnote"></div></section>
-        <div class="slot empty">빈 자리</div><div class="slot empty">빈 자리</div>
+        <section class="card fit"><h2>주제별 반응</h2><table class="tbl" id="topics"></table></section>
+        <div class="slot empty">빈 자리</div>
       </div>
     </section>
     <!-- 3. 세컨드 브레인: 결정 문서·작업 일지 검색 -->
@@ -392,12 +401,19 @@ const v7 = DV.slice(-7).reduce((s, p) => s + p.v, 0), p7 = DV.slice(-14, -7).red
 const chg = p7 ? Math.round((v7 - p7) / p7 * 100) : 0;
 const tP = EV.filter(e => e.k === 'post' && day(e.d) === today).length, tS = EV.filter(e => e.k === 'short' && day(e.d) === today).length;
 const nextMark = (D.marks || []).filter(m => m.date >= today)[0];
-$('brief').innerHTML = [
+const briefLong = [
   `오늘 일정은 글 발행 <b>${tP}편</b>, 쇼츠 공개 <b>${tS}편</b>이에요.`,
   `최근 7일 글 조회수는 <b>${v7}회</b>로 그 전 7일보다 ${chg >= 0 ? `<b>${chg}% 늘었어요</b>` : `<span class="bad">${-chg}% 줄었어요</span>`}.`,
   stuckG ? `구글 색인은 <span class="bad">${gi}편</span>이에요(목표 ${GOAL}편)${nextMark ? `. 다음 점검은 ${md(nextMark.date)}이에요` : ''}.` : `구글 색인 ${gi}편으로 목표를 넘었어요.`,
   MISS.length ? `놓친 것이 <span class="bad">${MISS.length}개</span> 있어요.` : '놓친 것은 없어요.'
 ].join(' ');
+$('brief').innerHTML = [  // 한 줄 요약(전체 문장은 마우스를 올리면 보임)
+  `발행 <b>${tP}</b> · 쇼츠 <b>${tS}</b>`,
+  `7일 조회 <b>${v7}회</b>(${chg >= 0 ? `<b>+${chg}%</b>` : `<span class="bad">${chg}%</span>`})`,
+  `구글 색인 ${stuckG ? `<span class="bad">${gi}편</span>` : `<b>${gi}편</b>`}/${GOAL}편`,
+  `놓친 것 ${MISS.length ? `<span class="bad">${MISS.length}개</span>` : '0개'}`
+].join(' · ');
+$('brief').title = briefLong.replace(/<[^>]+>/g, '');
 
 // ---------- 2. 콘텐츠 에이전트 ----------
 const VP = (VW.posts || []).slice().sort((a, b) => (b.views || 0) + (b.short_views || 0) - (a.views || 0) - (a.short_views || 0));
@@ -476,15 +492,18 @@ addEventListener('resize', () => { if ($('p-content').classList.contains('on')) 
 addEventListener('hashchange', go);
 
 // ---------- 개요 카드 자리: 8칸(위 4 + 예비 4), 제목을 끌어다 다른 칸에 놓으면 서로 바뀜 ----------
-const SLOT_KEY = 'kk-v2-slots', DEF = ['comp', 'board', 'pipe', 'miss', 'revert', '', '', ''];
+const SLOT_KEY = 'kk-v2-slots', OFF_KEY = 'kk-v2-off', DEF = ['comp', 'board', 'pipe', 'miss', 'revert', '', '', ''];
 const CARDS = {}; document.querySelectorAll('#cardPool .mini').forEach(c => CARDS[c.dataset.id] = c);
 let order; try { order = JSON.parse(localStorage.getItem(SLOT_KEY)); } catch (e) {}
 if (!Array.isArray(order) || order.length !== 8 || order.some(k => k && !CARDS[k])) order = DEF.slice();
-Object.keys(CARDS).forEach(k => { if (!order.includes(k)) { const e = order.indexOf(''); if (e >= 0) order[e] = k; } });  // 새로 생긴 카드는 내 배치를 지키고 빈 자리에
+let off; try { off = JSON.parse(localStorage.getItem(OFF_KEY)) || []; } catch (e) { off = []; }  // 내가 뺀 카드
+Object.keys(CARDS).forEach(k => { if (!order.includes(k) && !off.includes(k)) { const e = order.indexOf(''); if (e >= 0) order[e] = k; } });  // 새로 생긴 카드는 내 배치를 지키고 빈 자리에
 function layout() {
   $('slots').innerHTML = '';
   order.forEach((id, i) => { const s = document.createElement('div'); s.className = 'slot' + (id ? '' : ' empty'); s.dataset.i = i;
-    if (id) s.appendChild(CARDS[id]); else s.textContent = '빈 자리 · 카드 제목을 끌어다 놓을 수 있어요';
+    if (id) s.appendChild(CARDS[id]);
+    else { const out = Object.keys(CARDS).filter(k => !order.includes(k));  // 빠진 카드는 빈 자리에서 다시 넣기
+      s.innerHTML = '<span>빈 자리 · 카드 제목을 끌어다 놓을 수 있어요</span>' + out.map(k => `<button class="add" data-add="${k}">+ ${esc(CARDS[k].querySelector('h2').firstChild.textContent.trim())}</button>`).join(''); }
     $('slots').appendChild(s); });
 }
 let dragId = null;
@@ -495,7 +514,14 @@ $('slots').addEventListener('dragover', e => { const s = e.target.closest('.slot
 $('slots').addEventListener('drop', e => { const s = e.target.closest('.slot'); if (!s || !dragId) return; e.preventDefault();
   const to = +s.dataset.i, from = order.indexOf(dragId); [order[from], order[to]] = [order[to], order[from]];
   localStorage.setItem(SLOT_KEY, JSON.stringify(order)); dragId = null; layout(); });
-$('slotReset').onclick = () => { order = DEF.slice(); localStorage.removeItem(SLOT_KEY); layout(); toast('카드 자리를 처음대로 돌렸어요'); };
+const saveSlots = () => { localStorage.setItem(SLOT_KEY, JSON.stringify(order)); localStorage.setItem(OFF_KEY, JSON.stringify(off)); };
+Object.values(CARDS).forEach(c => { const b = document.createElement('button'); b.className = 'x'; b.title = '이 카드 빼기'; b.textContent = '×'; b.dataset.del = c.dataset.id; b.draggable = false; c.querySelector('h2').appendChild(b); });
+$('slots').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]'), a = e.target.closest('[data-add]');
+  if (d) { const k = d.dataset.del; order[order.indexOf(k)] = ''; if (!off.includes(k)) off.push(k); saveSlots(); layout(); toast('카드를 뺐어요 · 빈 자리에서 다시 넣을 수 있어요'); }
+  if (a) { const k = a.dataset.add; order[+a.closest('.slot').dataset.i] = k; off = off.filter(x => x !== k); saveSlots(); layout(); }
+});
+$('slotReset').onclick = () => { order = DEF.slice(); off = []; localStorage.removeItem(SLOT_KEY); localStorage.removeItem(OFF_KEY); layout(); toast('카드 자리를 처음대로 돌렸어요'); };
 layout(); go();
 </script>
 </body>
