@@ -216,6 +216,16 @@ a.brand:hover{color:var(--accent)}
 .full .box h2,.full .box>li{padding-right:40px}
 .full .close{position:absolute;top:8px;right:8px;font:inherit;font-size:20px;line-height:1;color:var(--sub);background:none;border:0;cursor:pointer;padding:8px;border-radius:8px;z-index:1}
 .full .close:hover{background:var(--bg)}
+/* 쇼츠 카드(이전 대시보드 '유튜브 쇼츠'·'필요한 것'·'만들 글' 요약). 상세 목록은 카드를 누르면 보임 */
+.shk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.shk div{font-size:13px;color:var(--sub)}
+.shk b{display:block;font-size:20px;font-weight:700;color:var(--ink)}
+.xonly{display:none}
+.full .box .xonly{display:block!important}
+.xonly h3{font-size:14px;font-weight:700;color:var(--ink);margin:16px 0 8px}
+.xonly ul{list-style:none}
+.full .box .xonly li{padding:4px 0;font-size:14px;color:var(--body)}
+.xonly li span{color:var(--sub);margin-right:8px}
 /* 키워드 승인 창 */
 .btn.ghost{background:var(--card);color:var(--accent);border:1px solid var(--accent)}
 .full .box .aplist li{padding:8px 0;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center}
@@ -309,6 +319,7 @@ body{-webkit-font-smoothing:antialiased}
         <section class="card mini" data-id="board" draggable="true"><h2>할 일 보드</h2><ul class="rows" id="board"></ul><ul class="list mt" id="todayList"></ul></section>
         <section class="card mini" data-id="pipe" draggable="true"><h2>파이프라인 <span class="n" id="pipeN"></span></h2><ul class="rows" id="pipe"></ul><div class="pipe2" id="pipeS"></div><div class="sub" id="pipeNote"></div></section>
         <section class="card mini" data-id="revert" draggable="true"><h2>되돌림 비율 <span class="r">최근 30일</span></h2><div class="big" id="revV"></div><div class="sub" id="revS"></div></section>
+        <section class="card mini" data-id="shorts" draggable="true"><h2>유튜브 쇼츠 <span class="r" id="shAt"></span></h2><div class="shk" id="shK"></div><div class="sub" id="shNext"></div><div class="xonly" id="shMore"></div></section>
         <section class="card mini" data-id="miss" draggable="true"><h2>놓친 것 <span class="n" id="missN"></span></h2><ul class="list" id="miss"></ul></section>
       </div>
     </section>
@@ -570,7 +581,7 @@ addEventListener('resize', () => { if ($('p-content').classList.contains('on')) 
 addEventListener('hashchange', go);
 
 // ---------- 개요 카드 자리: 8칸(위 4 + 예비 4), 제목을 끌어다 다른 칸에 놓으면 서로 바뀜 ----------
-const SLOT_KEY = 'kk-v2-slots', OFF_KEY = 'kk-v2-off', DEF = ['comp', 'board', 'pipe', 'miss', 'revert', '', '', ''];
+const SLOT_KEY = 'kk-v2-slots', OFF_KEY = 'kk-v2-off', DEF = ['comp', 'board', 'pipe', 'miss', 'revert', 'shorts', '', ''];
 const CARDS = {}; document.querySelectorAll('#cardPool .mini').forEach(c => CARDS[c.dataset.id] = c);
 let order; try { order = JSON.parse(localStorage.getItem(SLOT_KEY)); } catch (e) {}
 if (!Array.isArray(order) || order.length !== 8 || order.some(k => k && !CARDS[k])) order = DEF.slice();
@@ -649,6 +660,21 @@ function openApprove() {
 }
 $('kwap').onclick = openApprove;
 if (lastR && lastR.status === '승인대기') $('kwap').textContent = `키워드 승인 (${(lastR.keywords || []).length}개 대기)`;
+// ---------- 유튜브 쇼츠 카드 (status.json shorts + views.shorts_total) ----------
+(() => {
+  const SH = D.shorts || {}, SV = SH.videos || [], ST = (SH.todo || []).filter(t => !t.skip), SN = SH.needs || [];
+  const n = s => SV.filter(v => v.state === s).length, wait = SV.filter(v => v.state === '예약').sort((a, b) => String(a.public_at).localeCompare(String(b.public_at)));
+  const tv = (D.views || {}).shorts_total || 0;
+  $('shAt').textContent = SH.at ? md(SH.at) + ' 갱신' : '';
+  $('shK').innerHTML = `<div>공개<b>${n('공개')}편</b></div><div>예약<b>${wait.length}편</b></div><div>업로드 대기<b>${n('업로드대기')}편</b></div><div>누적 조회<b>${tv.toLocaleString()}회</b></div>`;
+  $('shNext').innerHTML = (wait[0] ? `다음 공개 <b>${esc(md(wait[0].public_at))}</b> · ${esc(wait[0].title)}` : '예약된 쇼츠가 없어요') + ` · 만들 글 ${ST.length}편 · 필요한 것 ${SN.length}개`;
+  const top = SV.filter(v => v.views != null).sort((a, b) => b.views - a.views).slice(0, 5);
+  $('shMore').innerHTML = `<h3>공개 예정 (${wait.length}편)</h3><ul>${wait.slice(0, 8).map(v => `<li><span>${esc(md(v.public_at))}</span>${esc(v.title)}</li>`).join('') || '<li>없음</li>'}</ul>`
+    + `<h3>조회수 많은 쇼츠</h3><ul>${top.map(v => `<li><span>${v.views.toLocaleString()}회</span>${esc(v.title)}</li>`).join('') || '<li>없음</li>'}</ul>`
+    + `<h3>쇼츠에 필요한 것 (${SN.length}개)</h3><ul>${SN.map(x => `<li>${esc(x)}</li>`).join('') || '<li>없음</li>'}</ul>`
+    + `<h3>쇼츠 만들 글 (${ST.length}편)</h3><ul>${ST.map(t => `<li><span>방문 ${t.visits}회</span>${esc(t.title)}</li>`).join('') || '<li>없음</li>'}</ul>`
+    + (SH.channel ? `<h3><a href="${esc(SH.channel)}" target="_blank" rel="noopener" style="color:var(--accent)">채널 열기 ›</a></h3>` : '');
+})();
 layout(); go();
 </script>
 </body>
