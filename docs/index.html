@@ -10,7 +10,13 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 /* 토큰: 글자 12·14·16·20·28 / 글자색 4개 / 여백 8배수 / 카드 흰색 / 강조 파랑 1색(+막힘 빨강, 쇼츠 막대 주황) */
-:root{--ink:#111111;--body:#505050;--sub:#767676;--off:#999999;--line:#E8E8E8;--bg:#F7F7F8;--card:#FFFFFF;--accent:#2B59FF;--acc2:#E8890C;--good:#0E8A5F;--bad:#D93025;--badbg:#FDECEA}
+/* 2026-12-10 애플풍 토큰 (tools/apple_design/apple-style.css · tokens.md, dickwu/apple-design-skill MIT) — 이름은 그대로, 값만 교체.
+   글자 대비는 모두 4.5:1 이상으로 계산한 단색(반투명 대신), 다크 모드는 기기 설정을 따름 */
+:root{color-scheme:light dark;--ink:#000000;--body:#3C3C43;--sub:#6C6C70;--off:#6C6C70;--line:#E5E5EA;--line2:#D1D1D6;--fill:rgba(120,120,128,.12);
+  --bg:#F2F2F7;--card:#FFFFFF;--accent:#0071EC;--accent-fill:#0071EC;--acc2:#FF9500;--good:#34C759;--bad:#D70015;--badbg:#FDECEA;--mark:#FFF3BF;
+  --r-sm:10px;--r-md:14px;--ease:cubic-bezier(.32,.72,0,1)}
+@media (prefers-color-scheme:dark){:root{--ink:#FFFFFF;--body:#E5E5EA;--sub:#AEAEB2;--off:#98989D;--line:#38383A;--line2:#48484A;--fill:rgba(120,120,128,.24);
+  --bg:#000000;--card:#1C1C1E;--accent:#0A84FF;--accent-fill:#0974DF;--acc2:#FF9F0A;--good:#30D158;--bad:#FF6961;--badbg:#3A1D1B;--mark:#5C4B00}}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--body);font-size:14px;line-height:1.5;letter-spacing:-0.01em}
@@ -26,7 +32,7 @@ a.brand:hover{color:var(--accent)}
 .nav a{padding:8px;border-radius:8px;font-size:14px;color:var(--body);white-space:nowrap;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .nav a.on{color:var(--ink);font-weight:700;background:var(--bg)}
 .nav a b{font-size:12px;font-weight:600;color:var(--sub)}
-.nav a b.bad{color:#fff;background:var(--bad);border-radius:8px;padding:0 8px}
+.nav a b.bad{color:var(--card);background:var(--bad);border-radius:8px;padding:0 8px}
 .cap{font-size:12px;font-weight:600;color:var(--off);padding:0 8px;margin-bottom:8px}
 .src{list-style:none;display:flex;flex-direction:column;gap:4px}
 .src li{display:flex;align-items:center;gap:8px;padding:4px 8px;font-size:14px;color:var(--body)}
@@ -106,9 +112,9 @@ a.brand:hover{color:var(--accent)}
 .reco li p em{font-style:normal;display:block;font-size:12px;color:var(--sub);margin-top:4px}
 .bars{display:flex;align-items:flex-end;gap:8px;height:160px;padding-top:20px}
 .bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
-.bars .b i{display:block;width:100%;max-width:40px;background:#D5D9E2;border-radius:4px 4px 0 0}
+.bars .b i{display:block;width:100%;max-width:40px;background:var(--line2);border-radius:4px 4px 0 0}
 .bars .b.on i{background:var(--accent)}
-.bars .b.wip i{background:#EBEDF2}
+.bars .b.wip i{background:var(--line)}
 .bars .b b{font-size:12px;font-weight:600;color:var(--ink)}
 .bars .b span{font-size:12px;color:var(--sub)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}
@@ -129,13 +135,13 @@ a.brand:hover{color:var(--accent)}
 .hits .m b{font-weight:600;color:var(--accent)}
 .hits h3{font-size:16px;font-weight:700;color:var(--ink);margin:2px 0}
 .hits p{font-size:14px;color:var(--body);overflow-wrap:anywhere}
-.hits mark{background:#FFF3BF;color:inherit;border-radius:2px}
+.hits mark{background:var(--mark);color:inherit;border-radius:2px}
 .more{font:inherit;font-size:14px;color:var(--accent);background:none;border:0;cursor:pointer;padding:8px 0}
 /* 개요: 작은 카드 4칸 + 예비 4칸, 제목을 끌어서 자리 바꾸기 (자리는 이 브라우저에 저장) */
 .slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
 .slot{min-width:0;border-radius:12px;display:flex}
 .slot>.card{flex:1;min-width:0}
-.slot.empty{min-height:88px;border:1px dashed #D5D9E2;align-items:center;justify-content:center;font-size:12px;color:var(--off);text-align:center;padding:8px}
+.slot.empty{min-height:88px;border:1px dashed var(--line2);align-items:center;justify-content:center;font-size:12px;color:var(--off);text-align:center;padding:8px}
 .slot.over{outline:2px solid var(--accent);outline-offset:2px}
 .mini h2{cursor:grab;user-select:none}
 .mini h2::before{content:"⠿";color:var(--off);font-weight:400}
@@ -146,7 +152,7 @@ a.brand:hover{color:var(--accent)}
 .mini h2 .r{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mini h2 .x:hover{color:var(--bad);background:var(--badbg)}
 .slot.empty{flex-direction:column;gap:8px}
-.slot .add{font:inherit;font-size:12px;color:var(--accent);background:var(--card);border:1px solid #D5D9E2;border-radius:8px;padding:4px 8px;cursor:pointer}
+.slot .add{font:inherit;font-size:12px;color:var(--accent);background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:4px 8px;cursor:pointer}
 .mini .comp{gap:16px}
 .mini .rows li{grid-template-columns:56px minmax(0,1fr) 32px;gap:8px}
 .mini .pipe2 span{margin:0 4px}
@@ -171,7 +177,7 @@ a.brand:hover{color:var(--accent)}
 .cgrid .kwchips button{padding:4px 12px;font-size:14px}
 .cgrid #kwnote{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:8px}
 /* 놓친 것 실행 버튼 */
-.list li .act{flex:none;font:inherit;font-size:12px;font-weight:600;color:#fff;background:var(--bad);border:0;border-radius:8px;padding:4px 8px;cursor:pointer;white-space:nowrap;align-self:center}
+.list li .act{flex:none;font:inherit;font-size:12px;font-weight:600;color:var(--card);background:var(--bad);border:0;border-radius:8px;padding:4px 8px;cursor:pointer;white-space:nowrap;align-self:center}
 .list li .act.done{background:var(--bg);color:var(--sub);cursor:default}
 .list li .act:disabled{opacity:.6}
 /* 콘텐츠: 왼쪽 글별 반응, 오른쪽 주제별·10일 */
@@ -181,7 +187,7 @@ a.brand:hover{color:var(--accent)}
 .kwrow{display:flex;gap:8px;flex-wrap:wrap}
 .kwrow input{flex:1;min-width:200px;font:inherit;font-size:16px;padding:12px 16px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
 .kwrow input:focus{outline:2px solid var(--accent);outline-offset:-1px}
-.btn{font:inherit;font-size:14px;font-weight:600;padding:12px 16px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer;white-space:nowrap}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:12px 16px;border-radius:8px;border:0;background:var(--accent-fill);color:#fff;cursor:pointer;white-space:nowrap}
 .kwchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .kwchips button{font:inherit;font-size:14px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .kwchips button:hover{border-color:var(--accent);color:var(--accent)}
@@ -196,7 +202,7 @@ a.brand:hover{color:var(--accent)}
 .pager{display:flex;align-items:center;justify-content:center;gap:16px;padding-top:8px;font-size:14px;color:var(--sub)}
 .pager button{font:inherit;font-size:14px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .pager button:disabled{color:var(--off);cursor:default}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:14px;padding:12px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);font-size:14px;padding:12px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 /* 누르면 전체 내용: 카드·기록 한 줄을 누르면 잘린 글자 없이 크게 보여 줌 (화면 구조는 그대로) */
 #p-os .card,#p-content .card,.hits li{cursor:pointer}
@@ -237,6 +243,47 @@ a.brand:hover{color:var(--accent)}
   .pairs li{grid-template-columns:minmax(0,1fr);gap:4px}
   .bars{gap:4px}
 }
+/* ---------- 애플풍 레이어 (2026-12-10, tools/apple_design 기준) ---------- */
+body{-webkit-font-smoothing:antialiased}
+.card{border-radius:var(--r-md)}
+.side{border-right:.5px solid var(--line2)}
+.nav a{min-height:32px;border-radius:var(--r-sm)}
+.nav a.on{background:var(--fill);color:var(--accent);font-weight:600}
+/* 설명 글자 12 → 13 (애플 PC 기본 13), 작은 라벨만 12 */
+.sub,.list li em,.reco li p em,.hits .m,.comp .kv div,.side .foot,.src li span,.slot.empty{font-size:13px}
+/* 버튼: PC 기본 28×28 이상 */
+.mini h2 .x{min-width:28px;min-height:28px;display:inline-flex;align-items:center;justify-content:center;color:var(--sub)}
+.reset,.head .rf,.slot .add,.list li .act,.cgrid .kwchips button,.kwchips button{min-height:28px}
+.reset{padding:4px 8px;border-radius:var(--r-sm)}
+.reset:hover{background:var(--fill)}
+.head .rf{border-radius:var(--r-sm);border-color:var(--line2)}
+.btn{border-radius:var(--r-sm);transition:transform .15s ease-out,opacity .15s ease-out}
+.btn:active{transform:scale(.97);opacity:.85}
+.btn.ghost{background:var(--fill);border:0;color:var(--accent)}
+/* 강조는 한 곳: 빨강은 '놓친 것'(카드·메뉴 숫자)만. 나머지는 글자로 알림 */
+.rows li.bad{background:var(--fill)}
+.rows li.bad .bar i{background:var(--ink)}
+.rows li.bad b,.rows li.bad span{color:var(--ink);font-weight:700}
+.card h2 .n.bad{color:var(--sub)}
+#p-os .mini[data-id=miss] h2 .n.bad{color:var(--bad)}
+.big.bad{color:var(--ink)}
+.brief .bad{color:var(--ink)}
+.brief .bad:last-child{color:var(--bad)}
+/* 대표 요소: 구글 색인 */
+.sig{flex:none;display:flex;align-items:baseline;gap:8px;padding-left:16px;border-left:.5px solid var(--line2);white-space:nowrap}
+.sig span{font-size:13px;color:var(--sub)}
+.sig b{font-size:28px;line-height:1;font-weight:700;color:var(--ink)}
+.sig small{font-size:13px;color:var(--sub)}
+.sig i{align-self:center;width:80px;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.sig i em{display:block;height:100%;background:var(--accent);border-radius:6px}
+/* 키보드로 이동할 때 지금 위치 표시 */
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+.toast{color:var(--card)}
+.toast button{font:inherit;font-weight:700;color:var(--accent);background:none;border:0;cursor:pointer;margin-left:12px;pointer-events:auto}
+.toast.on{pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+@media (prefers-color-scheme:dark){.full{background:rgba(0,0,0,.6)}.card,.full .box{box-shadow:none}.mini h2 .x:hover{background:var(--badbg)}}
+@media (max-width:860px){.sig{display:none}}
 </style>
 </head>
 <body>
@@ -255,7 +302,7 @@ a.brand:hover{color:var(--accent)}
     <!-- 1. AI 운영체제: 카드 하나 = 질문 하나 -->
     <section class="page" id="p-os">
       <div class="head"><div class="eye">전체 현황 <button class="reset" id="slotReset" title="카드 자리를 처음대로">기본 배치로</button></div><b class="date" id="today"></b></div>
-      <section class="card sum"><h2>오늘의 요약</h2><p class="brief" id="brief"></p></section>
+      <section class="card sum"><h2>오늘의 요약</h2><p class="brief" id="brief"></p><div class="sig" id="sig"></div></section>
       <div class="slots" id="slots"></div>
       <div hidden id="cardPool">
         <section class="card mini" data-id="comp" draggable="true"><h2>이번 주 완료율 <span class="r" id="wk"></span></h2><div class="comp" id="comp"></div><div class="sub">글 발행·쇼츠 공개·점검 일정 기준</div></section>
@@ -301,7 +348,9 @@ const today = loc(now).slice(0, 10), nowS = loc(now).slice(0, 16).replace('T', '
 const W = ['일', '월', '화', '수', '목', '금', '토'];
 const day = s => s ? s.slice(0, 10) : '';
 const ageH = s => s ? (now - new Date(s.replace(' ', 'T'))) / 36e5 : 1e9;
-const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2600); };
+const toast = (m, act, fn) => { const t = $('toast'); t.textContent = m;  // act·fn: 알림 안 버튼(예: 되돌리기)
+  if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { t.classList.remove('on'); fn(); }; t.appendChild(b); }
+  t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), act ? 6000 : 2600); };
 function copyText(t, msg) {
   const ok = () => toast(msg || '복사했어요. 채팅창에 붙여 넣어 주세요');
   if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(ok, () => old());
@@ -343,7 +392,7 @@ const done = wkE.filter(isDone).length, left = wkE.length - done, pct = wkE.leng
 const R = 52, C = 2 * Math.PI * R;
 $('wk').textContent = `${md(monS)} ~ ${md(sunS)}`;
 $('comp').innerHTML = `<svg width="120" height="120" viewBox="0 0 136 136" role="img" aria-label="완료율 ${pct}%">
-  <circle cx="68" cy="68" r="${R}" fill="none" stroke="#EEF0F4" stroke-width="14"/>
+  <circle cx="68" cy="68" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/>
   <circle cx="68" cy="68" r="${R}" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C * pct / 100} ${C}" transform="rotate(-90 68 68)"/>
   <text x="68" y="78" text-anchor="middle" class="pct">${pct}%</text></svg>
   <div class="kv"><div>끝남<b>${done}</b></div><div>남음<b>${left}</b></div></div>`;
@@ -437,10 +486,12 @@ const briefLong = [
 $('brief').innerHTML = [  // 한 줄 요약(전체 문장은 마우스를 올리면 보임)
   `발행 <b>${tP}</b> · 쇼츠 <b>${tS}</b>`,
   `7일 조회 <b>${v7}회</b>(${chg >= 0 ? `<b>+${chg}%</b>` : `<span class="bad">${chg}%</span>`})`,
-  `구글 색인 ${stuckG ? `<span class="bad">${gi}편</span>` : `<b>${gi}편</b>`}/${GOAL}편`,
   `놓친 것 ${MISS.length ? `<span class="bad">${MISS.length}개</span>` : '0개'}`
 ].join(' · ');
 $('brief').title = briefLong.replace(/<[^>]+>/g, '');
+// 대표 요소(강조는 한 곳): 지금 유일하게 막힌 곳 = 구글 색인 → 큰 숫자 + 목표 막대
+$('sig').innerHTML = `<span>구글 색인</span><b>${gi}</b><small>/ ${GOAL}편${stuckG ? ' · 막힌 곳' : ''}</small><i><em style="width:${Math.min(100, gi / GOAL * 100)}%"></em></i>`;
+$('sig').title = `애드센스 재신청 기준: 구글 색인 ${GOAL}편 이상`;
 
 // ---------- 2. 콘텐츠 에이전트 ----------
 const VP = (VW.posts || []).slice().sort((a, b) => (b.views || 0) + (b.short_views || 0) - (a.views || 0) - (a.short_views || 0));
@@ -545,7 +596,8 @@ const saveSlots = () => { localStorage.setItem(SLOT_KEY, JSON.stringify(order));
 Object.values(CARDS).forEach(c => { const b = document.createElement('button'); b.className = 'x'; b.title = '이 카드 빼기'; b.textContent = '×'; b.dataset.del = c.dataset.id; b.draggable = false; c.querySelector('h2').appendChild(b); });
 $('slots').addEventListener('click', e => {
   const d = e.target.closest('[data-del]'), a = e.target.closest('[data-add]');
-  if (d) { const k = d.dataset.del; order[order.indexOf(k)] = ''; if (!off.includes(k)) off.push(k); saveSlots(); layout(); toast('카드를 뺐어요 · 빈 자리에서 다시 넣을 수 있어요'); }
+  if (d) { const k = d.dataset.del, at = order.indexOf(k); order[at] = ''; if (!off.includes(k)) off.push(k); saveSlots(); layout();
+    toast('카드를 뺐어요', '되돌리기', () => { if (!order[at]) { order[at] = k; off = off.filter(x => x !== k); saveSlots(); layout(); } }); }
   if (a) { const k = a.dataset.add; order[+a.closest('.slot').dataset.i] = k; off = off.filter(x => x !== k); saveSlots(); layout(); }
 });
 $('slotReset').onclick = () => { order = DEF.slice(); off = []; localStorage.removeItem(SLOT_KEY); localStorage.removeItem(OFF_KEY); layout(); toast('카드 자리를 처음대로 돌렸어요'); };
