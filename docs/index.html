@@ -147,7 +147,7 @@ a.brand:hover{color:var(--accent)}
 .hits mark{background:var(--mark);color:inherit;border-radius:2px}
 .more{font:inherit;font-size:14px;color:var(--accent);background:none;border:0;cursor:pointer;padding:8px 0}
 /* 개요: 작은 카드 4칸 + 예비 4칸, 제목을 끌어서 자리 바꾸기 (자리는 이 브라우저에 저장) */
-.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .slot{min-width:0;border-radius:12px;display:flex}
 .slot>.card{flex:1;min-width:0}
 .slot.empty{min-height:88px;border:1px dashed var(--line2);align-items:center;justify-content:center;font-size:12px;color:var(--off);text-align:center;padding:8px}
@@ -163,8 +163,8 @@ a.brand:hover{color:var(--accent)}
 .slot.empty{flex-direction:column;gap:8px}
 .slot .add{font:inherit;font-size:12px;color:var(--accent);background:var(--card);border:1px solid var(--line2);border-radius:8px;padding:4px 8px;cursor:pointer}
 .mini .comp{gap:16px}
-.mini .rows li{grid-template-columns:56px minmax(0,1fr) 32px;gap:8px}
-.mini .pipe2 span{margin:0 4px}
+.mini .rows li,.pipecard .rows li{grid-template-columns:56px minmax(0,1fr) 32px;gap:8px}
+.mini .pipe2 span,.pipecard .pipe2 span{margin:0 4px}
 .big{font-size:28px;font-weight:700;color:var(--ink)}
 .big small{font-size:14px;font-weight:500;color:var(--sub);margin-left:8px}
 .big.bad{color:var(--bad)}
@@ -175,6 +175,9 @@ a.brand:hover{color:var(--accent)}
 .slot>.card{overflow:hidden}
 .cgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
 .cgrid .c-pairs,.cgrid .c-bars,.cgrid .c-kw,.cgrid .w2{grid-column:span 2}
+.cgrid .c-bars.n1{grid-column:auto}.c-bars.n1 .bars{gap:4px}.c-bars.n1 .bars .b{min-width:0}.c-bars.n1 .bars .b span{white-space:nowrap}
+.sig .ts b{font-size:12px;line-height:inherit;font-weight:600;color:var(--bad)}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:stretch}.brow>.card{margin:0}.revcard .sub{margin-top:8px}.brow .chips{flex-wrap:wrap}
 #p-posts .cgrid,#p-shorts .cgrid{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
 .fl{flex:1;min-height:0;overflow:hidden}
 .rank{list-style:none;display:flex;flex-direction:column;gap:8px}
@@ -263,6 +266,7 @@ a.brand:hover{color:var(--accent)}
   .fl{max-height:none}
   .card.fit .bars{height:160px;flex:none}
   #p-brain.on{height:calc(100vh - 96px)}
+  .brow{grid-template-columns:minmax(0,1fr)}
   .app{grid-template-columns:minmax(0,1fr)}
   .side{flex-direction:row;align-items:center;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;gap:16px}
   .nav{flex-direction:row}.side .foot,.side .srcs{display:none}
@@ -470,8 +474,6 @@ body.edit .mini h2{cursor:grab}
       <div hidden id="cardPool">
         <section class="card mini" data-id="comp"><h2>이번 주 완료율 <span class="r" id="wk"></span></h2><div class="comp" id="comp"></div><div class="sub" id="compN">글 발행·쇼츠 공개·점검 일정 기준</div></section>
         <section class="card mini" data-id="board"><h2>할 일 보드</h2><ul class="rows" id="board"></ul><ul class="list mt" id="todayList"></ul></section>
-        <section class="card mini" data-id="pipe"><h2>파이프라인 <span class="n" id="pipeN"></span></h2><ul class="rows" id="pipe"></ul><div class="pipe2" id="pipeS"></div><div class="sub" id="pipeNote"></div></section>
-        <section class="card mini" data-id="revert"><h2>되돌림 비율 <span class="r">최근 30일 작업 기록</span></h2><div class="big" id="revV"></div><div class="sub" id="revS"></div></section>
         <section class="card mini" data-id="posts"><h2>블로그 글 <span class="r" id="poAt"></span></h2><div class="shk" id="poK"></div><div class="sub" id="poNext"></div><div class="xonly" id="poMore"></div></section>
         <section class="card mini" data-id="shorts"><h2>유튜브 쇼츠 <span class="r" id="shAt"></span></h2><div class="shk" id="shK"></div><div class="sub" id="shNext"></div><div class="xonly" id="shMore"></div></section>
         <section class="card mini" data-id="miss"><h2>놓친 것 <span class="n" id="missN"></span></h2><ul class="list" id="miss"></ul></section>
@@ -483,7 +485,8 @@ body.edit .mini h2{cursor:grab}
       <div class="head"><div class="eye">콘텐츠</div><h1>반응 분석</h1><span id="cRange"></span></div>
       <div class="cgrid">
         <section class="card fit c-pairs"><h2>글별 반응 <span class="legend"><span><i style="background:var(--accent)"></i>글 조회</span><span><i style="background:var(--acc2)"></i>쇼츠 조회</span></span></h2><ul class="pairs" id="pairs"></ul></section>
-        <section class="card fit c-bars"><h2>최근 10일 글 조회수</h2><div class="bars" id="bars"></div><div class="sub" id="barnote"></div></section>
+        <section class="card fit c-bars n1"><h2>최근 10일 글 조회수</h2><div class="bars" id="bars"></div><div class="sub" id="barnote"></div></section>
+        <section class="card fit pipecard" data-id="pipe"><h2>파이프라인 <span class="n" id="pipeN"></span></h2><ul class="rows" id="pipe"></ul><div class="pipe2" id="pipeS"></div><div class="sub" id="pipeNote"></div></section>
         <section class="card fit c-kw"><h2>키워드 발굴 <span class="r">누르면 요청 문구 복사 → 채팅에 붙여 넣기</span></h2>
         <div class="kwrow"><input id="kwq" type="text" placeholder="주제 입력 (예: 아이폰 배터리)" autocomplete="off"><button class="btn" id="kwgo">키워드 뽑기 요청 복사</button><button class="btn ghost" id="kwap">키워드 승인</button></div>
         <div class="kwchips" id="kwchips"></div><div class="sub" id="kwnote"></div></section>
@@ -517,11 +520,12 @@ body.edit .mini h2{cursor:grab}
     </section>
     <section class="page" id="p-brain">
       <div class="head"><div class="eye">세컨드 브레인</div><h1>기록 찾기</h1><span id="bCount"></span></div>
-      <section class="card">
+      <div class="brow"><section class="card">
         <div class="search"><input id="q" type="search" placeholder="예: 애드센스 기준, 순서도" autocomplete="off">
           <div class="chips" id="chips"><button data-k="all" class="on">전체</button><button data-k="doc">결정 문서</button><button data-k="log">작업 일지</button><button data-k="act">작업 기록</button></div>
           <div class="chips tchips" id="tchips" hidden></div></div>
       </section>
+      <section class="card revcard" data-id="revert"><h2>되돌림 비율 <span class="r">최근 30일 작업 기록</span></h2><div class="big" id="revV"></div><div class="sub" id="revS"></div></section></div>
       <section class="card hitcard"><h2><span id="hitH">최근 기록</span><button class="btn sm" id="hitV" type="button">자세히 보기</button></h2><ul class="hits" id="hits"></ul><div class="pager" id="pager"></div></section>
     </section>
   </main>
@@ -751,7 +755,7 @@ const lastR = RS.filter(r => r.kind === '발굴')[0];
 $('kwnote').innerHTML = lastR ? `최근 발굴: ${esc(md(lastR.time))} '${esc(lastR.seed.slice(0, 40))}' · ${esc(lastR.status)} · 승인 대기 키워드 ${kwWait}개 · 승인은 채팅에 번호로(예: 1,3 승인)` : '아직 발굴 결과가 없어요.';
 // 최근 10일 글 조회수 (마지막 2일은 집계 중이라 연하게)
 const VD = DV.slice(-10), mx = Math.max(1, ...VD.map(p => p.v || 0)), last = VD.length - 3;
-$('bars').innerHTML = VD.map((p, i) => `<div class="b${i >= VD.length - 2 ? ' wip' : i === last ? ' on' : ''}"><b>${p.v || ''}</b><i style="height:${(p.v || 0) / mx * 100}%"></i><span>${md(p.d)}</span></div>`).join('');
+$('bars').innerHTML = VD.map((p, i) => `<div class="b${i >= VD.length - 2 ? ' wip' : i === last ? ' on' : ''}"><b>${p.v || ''}</b><i style="height:${(p.v || 0) / mx * 100}%"></i><span>${i === 0 || p.d.slice(8) === '01' ? md(p.d) : +p.d.slice(8)}</span></div>`).join('');  // 12-11 좁은 칸: 첫 막대·월 바뀔 때만 월/일, 나머지는 일
 $('barnote').textContent = `최근 7일 ${v7}회 · 그 전 7일 ${p7}회 · 연한 막대는 아직 집계 중`;
 
 // ---------- 3. 세컨드 브레인 ----------
@@ -843,10 +847,10 @@ addEventListener('resize', () => { if ($('p-content').classList.contains('on')) 
 addEventListener('hashchange', go);
 
 // ---------- 개요 카드 자리: 8칸(위 4 + 예비 4), 제목을 끌어다 다른 칸에 놓으면 서로 바뀜 ----------
-const SLOT_KEY = 'kk-v2-slots', OFF_KEY = 'kk-v2-off', DEF = ['comp', 'board', 'pipe', 'miss', 'revert', 'posts', 'shorts', 'cal'];  // 12-11: 빈 8번째 칸에 이번 달 일정
+const SLOT_KEY = 'kk-v2-slots', OFF_KEY = 'kk-v2-off', DEF = ['comp', 'board', 'miss', 'posts', 'shorts', 'cal'];  // 12-11: 개요는 오늘 판단할 것만(파이프라인 → 콘텐츠 탭, 되돌림 → 기록 탭, 사용자 결정)
 const CARDS = {}; document.querySelectorAll('#cardPool .mini').forEach(c => CARDS[c.dataset.id] = c);
 let order; try { order = JSON.parse(localStorage.getItem(SLOT_KEY)); } catch (e) {}
-if (!Array.isArray(order) || order.length !== 8 || order.some(k => k && !CARDS[k])) order = DEF.slice();
+if (!Array.isArray(order) || order.length !== DEF.length || order.some(k => k && !CARDS[k])) order = DEF.slice();
 let off; try { off = JSON.parse(localStorage.getItem(OFF_KEY)) || []; } catch (e) { off = []; }  // 내가 뺀 카드
 Object.keys(CARDS).forEach(k => { if (!order.includes(k) && !off.includes(k)) { const e = order.indexOf(''); if (e >= 0) order[e] = k; } });  // 새로 생긴 카드는 내 배치를 지키고 빈 자리에
 function layout() {
@@ -922,7 +926,7 @@ document.querySelector('.main').addEventListener('click', e => {
   const tr = e.target.closest('#pt tr[data-id]'); if (tr) return openPost(+tr.dataset.id);  // 12-11 글 목록 줄 → 오른쪽 상세
   if (e.target.closest('#ptCard')) return;
   if (e.target.closest('#p-os [data-id=cal]')) { const dd = e.target.closest('.d[data-d]'); calOff = 0; calPick = dd ? dd.dataset.d : today; return openCal(); }
-  const src = e.target.closest('.hits li') || e.target.closest('#p-os .card, #p-content .card, #p-posts .card, #p-shorts .card');
+  const src = e.target.closest('.hits li') || e.target.closest('#p-os .card, #p-content .card, #p-posts .card, #p-shorts .card, #p-brain .revcard');
   if (!src) return;
   const c = src.cloneNode(true);
   c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id')); c.removeAttribute('id'); c.removeAttribute('draggable');
