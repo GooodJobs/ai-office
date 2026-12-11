@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AI 오피스"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem("kk-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <title>k-keyword · AI 운영체제</title>
 <!-- 시안 v2 'AI 운영체제' (2026-12-09). 참고: 홍익인간 'AI 자동화 3대장' 쇼츠 레이아웃 + kk-design 스킬(밝은 화면·글자 5단계).
      dashboard_builder.py build 가 데이터 자리(script id=data)에 status.json + 기록(brain)·파이프라인(pipe)을 넣어 docs/v2.html 을 만든다(로컬 전용, 공개 index.html 과 별개).
@@ -16,8 +20,11 @@
 :root{color-scheme:light dark;--ink:#000000;--body:#3C3C43;--sub:#6C6C70;--off:#6C6C70;--line:#E5E5EA;--line2:#D1D1D6;--fill:rgba(120,120,128,.12);
   --bg:#F2F2F7;--card:#FFFFFF;--accent:#0071EC;--accent-fill:#0071EC;--acc2:#FF9500;--good:#34C759;--bad:#D70015;--badbg:#FDECEA;--mark:#FFF3BF;
   --r-sm:10px;--r-md:14px;--ease:cubic-bezier(.32,.72,0,1)}
-@media (prefers-color-scheme:dark){:root{--ink:#FFFFFF;--body:#E5E5EA;--sub:#AEAEB2;--off:#98989D;--line:#38383A;--line2:#48484A;--fill:rgba(120,120,128,.24);
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#FFFFFF;--body:#E5E5EA;--sub:#AEAEB2;--off:#98989D;--line:#38383A;--line2:#48484A;--fill:rgba(120,120,128,.24);
   --bg:#000000;--card:#1C1C1E;--accent:#0A84FF;--accent-fill:#0974DF;--acc2:#FF9F0A;--good:#30D158;--bad:#FF6961;--badbg:#3A1D1B;--mark:#5C4B00}}
+:root[data-theme=dark]{--ink:#FFFFFF;--body:#E5E5EA;--sub:#AEAEB2;--off:#98989D;--line:#38383A;--line2:#48484A;--fill:rgba(120,120,128,.24);
+  --bg:#000000;--card:#1C1C1E;--accent:#0A84FF;--accent-fill:#0974DF;--acc2:#FF9F0A;--good:#30D158;--bad:#FF6961;--badbg:#3A1D1B;--mark:#5C4B00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}  /* 12-11 3차: 화면 밝기 직접 고르기(html data-theme) */
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--body);font-size:14px;line-height:1.5;letter-spacing:-0.01em}
@@ -303,7 +310,8 @@ body{-webkit-font-smoothing:antialiased}
 .toast button{font:inherit;font-weight:700;color:var(--accent);background:none;border:0;cursor:pointer;margin-left:12px;pointer-events:auto}
 .toast.on{pointer-events:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
-@media (prefers-color-scheme:dark){.full{background:rgba(0,0,0,.6)}.card,.full .box{box-shadow:none}.mini h2 .x:hover{background:var(--badbg)}}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]) .full{background:rgba(0,0,0,.6)}html:not([data-theme=light]) .card,html:not([data-theme=light]) .full .box{box-shadow:none}html:not([data-theme=light]) .mini h2 .x:hover{background:var(--badbg)}}
+html[data-theme=dark] .full{background:rgba(0,0,0,.6)}html[data-theme=dark] .card,html[data-theme=dark] .full .box{box-shadow:none}html[data-theme=dark] .mini h2 .x:hover{background:var(--badbg)}
 @media (max-width:860px){.sum{flex-wrap:wrap;gap:8px 16px}.sum .brief{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.sig{border-left:0;padding-left:0}}
 body{font-variant-numeric:tabular-nums}
 body:not(.edit) .mini h2 .x,body:not(.edit) #slotReset,body:not(.edit) .slot .add{display:none}
@@ -410,6 +418,9 @@ body.edit .mini h2{cursor:grab}
   .ptq{width:120px}
   .full.side .box{max-width:none}
 }
+.thm{font:inherit;font-size:13px;color:var(--body);background:none;border:1px solid var(--line2);border-radius:999px;padding:4px 12px;cursor:pointer;align-self:flex-start;margin:0 8px;white-space:nowrap;flex:none}
+.thm:hover{color:var(--ink);border-color:var(--sub)}
+@media (max-width:860px){.thm{margin:0 0 0 auto}}
 </style>
 </head>
 <body>
@@ -417,14 +428,15 @@ body.edit .mini h2{cursor:grab}
   <aside class="side">
     <a class="brand" href="https://k-keyword.com/" target="_blank" rel="noopener" title="내 블로그 새 창으로 열기"><img class="logo" src="data:image/webp;base64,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" alt="K-키워드 로고" width="40" height="40">k-keyword</a>
     <nav class="nav" id="nav">
-      <a href="#os" data-p="os">개요 <b id="nMiss"></b></a>
-      <a href="#content" data-p="content">콘텐츠</a>
-      <a href="#posts" data-p="posts">글</a>
-      <a href="#shorts" data-p="shorts">쇼츠</a>
-      <a href="#brain" data-p="brain">기록 <b id="nBrain"></b></a>
+      <a href="#os" data-p="os" title="단축키 1">개요 <b id="nMiss"></b></a>
+      <a href="#content" data-p="content" title="단축키 2">콘텐츠</a>
+      <a href="#posts" data-p="posts" title="단축키 3">글</a>
+      <a href="#shorts" data-p="shorts" title="단축키 4">쇼츠</a>
+      <a href="#brain" data-p="brain" title="단축키 5">기록 <b id="nBrain"></b></a>
     </nav>
     <div class="srcs"><div class="cap">데이터 연결</div><ul class="src" id="src"></ul></div>
-    <div class="foot"><div id="upd"></div></div>
+    <div class="foot"><div id="upd"></div><div>단축키 안내: ? 누르기</div></div>
+    <button class="thm" id="thm" type="button"></button>
   </aside>
   <main class="main">
     <!-- 1. AI 운영체제: 카드 하나 = 질문 하나 -->
@@ -836,6 +848,35 @@ const openFull = side => { lastFocus = document.activeElement; FULL.classList.to
 const closeFull = () => { if (!FULL.classList.contains('on')) return; FULL.classList.remove('on'); if (lastFocus && lastFocus.focus) lastFocus.focus(); };
 FULL.addEventListener('click', e => { if (e.target === FULL || e.target.closest('.close')) closeFull(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeFull(); });
+// 12-11 3차: 화면 밝기 고르기 (자동=기기 설정 → 밝게 → 어둡게, 이 기기에만 저장)
+const THM = ['auto', 'light', 'dark'], THL = { auto: '화면: 자동', light: '화면: 밝게', dark: '화면: 어둡게' },
+  THT = { auto: '기기 설정을 따라가요', light: '밝은 화면으로 바꿨어요', dark: '어두운 화면으로 바꿨어요' };
+let thm = document.documentElement.dataset.theme || 'auto';
+const setThm = t => {
+  thm = THM.includes(t) ? t : 'auto';
+  if (thm === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = thm;
+  try { thm === 'auto' ? localStorage.removeItem('kk-theme') : localStorage.setItem('kk-theme', thm); } catch (e) {}
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => { m.content = thm === 'auto' ? (m.media.includes('dark') ? '#000000' : '#FFFFFF') : (thm === 'dark' ? '#000000' : '#FFFFFF'); });  // 폰 위쪽 띠 색도 맞춤
+  $('thm').textContent = THL[thm]; $('thm').title = '누를 때마다 자동 → 밝게 → 어둡게 (단축키 D)';
+};
+setThm(thm);
+$('thm').onclick = () => { setThm(THM[(THM.indexOf(thm) + 1) % 3]); toast(THT[thm]); };
+// 12-11 3차: 키보드 단축키(PC) — 1~5 메뉴, / 검색, D 화면 밝기, ? 안내. 입력 중·한글 조합 중에는 무시
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.repeat) return;
+  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (FULL.classList.contains('on')) return;  // 큰 창이 열려 있으면 Esc만
+  const c = e.code || '', d = /^(Digit|Numpad)([1-5])$/.exec(c);
+  if (d) { e.preventDefault(); location.hash = '#' + ['os', 'content', 'posts', 'shorts', 'brain'][d[2] - 1]; return; }
+  if (c === 'Slash' && e.shiftKey || e.key === '?') { e.preventDefault(); toast('단축키: 1~5 메뉴 이동 · / 검색 · D 화면 밝기 · Esc 닫기'); return; }
+  if (c === 'Slash') {
+    const id = { posts: 'ptQ', brain: 'q', content: 'kwq' }[(location.hash || '#os').slice(1)], el = id && $(id);
+    e.preventDefault();
+    if (el && el.offsetParent) { el.focus(); el.select && el.select(); } else toast('검색창은 콘텐츠·글·기록 화면에 있어요');
+    return;
+  }
+  if (c === 'KeyD') { e.preventDefault(); $('thm').click(); }
+});
 document.querySelector('.main').addEventListener('click', e => {
   if (e.target.closest('button, a, input, .x, .kwrow, .kwchips')) return;
   if (document.body.classList.contains('edit') && e.target.closest('#p-os')) return;  // 편집 중에는 끌기만  // 버튼·입력은 원래 기능 그대로
